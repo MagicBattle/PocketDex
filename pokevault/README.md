@@ -1,0 +1,67 @@
+# PokeVault
+
+A full-stack Pokémon TCG **portfolio tracker**: part stock dashboard, part card
+binder. Search live card prices, organize your collection into shareable binders,
+track pack-opening ROI, and watch cards against a target price.
+
+![stack](https://img.shields.io/badge/React-19-61dafb) ![stack](https://img.shields.io/badge/FastAPI-0.115-009688) ![stack](https://img.shields.io/badge/PostgreSQL-ready-336791)
+
+## Features
+- **Live card search:** real art, sets, and market prices via the PokéTCG API.
+- **Binders:** folder your cards, see live per-binder totals, **share a binder by
+  link** and let others **copy it** into their own vault.
+- **Rip or Skip:** log pack openings and get an honest ROI reality check: total
+  spend vs. what you actually pulled.
+- **Watchlist:** set a target price per card and see how far the market is from it
+  (e.g. “20% over”), with on-demand price refresh.
+- **Auth:** email/username signup, bcrypt-hashed passwords, JWT sessions; every
+  user's collection is private.
+
+## Stack
+| Layer     | Tech |
+|-----------|------|
+| Frontend  | React 19, Vite, React Router, Tailwind CSS v4 |
+| Backend   | Python, FastAPI, SQLAlchemy 2.0, PyJWT, bcrypt, httpx |
+| Database  | SQLite (local) / PostgreSQL (production) |
+| External  | [PokéTCG API](https://pokemontcg.io) |
+| Deploy    | Vercel (frontend) + Render (backend + Postgres) |
+
+## Repo layout
+```
+pokevault/
+├── src/               # React app (pages, components, api client, auth context)
+├── backend/           # FastAPI app (see backend/README.md)
+├── index.html
+└── package.json
+```
+
+## Run it locally
+Two terminals.
+
+**1. Backend** (http://localhost:8000)
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # set POKETCG_API_KEY for reliable search
+uvicorn app.main:app --reload --port 8000
+```
+
+**2. Frontend** (http://localhost:5173)
+```bash
+npm install
+cp .env.example .env          # VITE_API_URL defaults to http://localhost:8000
+npm run dev
+```
+
+Open http://localhost:5173, sign up, and start building your vault.
+
+> **Tip:** grab a free PokéTCG API key at https://dev.pokemontcg.io/. The keyless
+> tier is heavily rate-limited and card search will be flaky without one.
+
+## Deployment
+- **Frontend → Vercel:** import the repo, root = `pokevault`, framework = Vite. Set
+  `VITE_API_URL` to your Render backend URL. `vercel.json` handles SPA routing.
+- **Backend → Render:** see [backend/README.md](backend/README.md) for build/start
+  commands and env vars (`DATABASE_URL`, `JWT_SECRET`, `POKETCG_API_KEY`,
+  `CORS_ORIGINS`).

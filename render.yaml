@@ -1,0 +1,20 @@
+# Render Blueprint (must live at the repo root so Render auto-detects it).
+# Provisions the FastAPI service + a free Postgres database.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: pokevault-api
+    runtime: python
+    rootDir: pokevault/backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false # paste your Supabase Session-pooler connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: POKETCG_API_KEY
+        sync: false # set in the Render dashboard
+      - key: CORS_ORIGINS
+        sync: false # set to your Vercel URL, e.g. https://pokevault.vercel.app

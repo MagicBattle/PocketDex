@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: hsl(60 20% 95%);
+  --color-ink-secondary: hsl(60 2% 62%);
+  --color-ink-muted: hsl(60 2% 48%);
+  --color-ink-faint: hsl(60 2% 38%);
+  /* Secondary text that sits on the warm callout: tinted from its hue, not gray. */
+  --color-ink-callout: hsl(38 22% 66%);
+
+  --color-accent: hsl(48 100% 51%);
+  --color-accent-hover: hsl(48 100% 58%);
+  --color-accent-ink: hsl(51 100% 5%);
+  --color-positive: hsl(133 54% 66%);
+  --color-negative: hsl(12 82% 69%);
+
+  --color-bg: hsl(0 0% 5%);
+  --color-surface: hsl(0 0% 7%);
+  --color-surface-elevated: hsl(0 0% 9%);
+  --color-surface-hover: hsl(0 0% 11%);
+  --color-surface-active: hsl(48 20% 10%);
+  --color-callout: hsl(23 17% 9%);
+
+  --color-border: hsl(0 0% 12%);
+  --color-border-card: hsl(0 0% 14%);
+  --color-border-input: hsl(0 0% 20%);
+  --color-border-callout: hsl(40 47% 15%);
+
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+
+  /* Elevation: every shadow carries an offset and a soft blur, never a flat halo. */
+  --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.4), 0 10px 30px -16px hsl(0 0% 0% / 0.7);
+  --shadow-pop: 0 4px 12px hsl(0 0% 0% / 0.35), 0 24px 60px -20px hsl(0 0% 0% / 0.75);
+  --shadow-accent: 0 10px 34px -12px hsl(48 100% 51% / 0.30);
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display face for headings and the brand: tight tracking, balanced wraps. */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Tabular figures so prices and stats align in columns. */
+.font-mono {
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
+}
+
+/* Consistent keyboard focus for interactive elements. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* One authored entrance for the hero, easing out from an already-visible default. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Vertically flowing columns of cards for the landing hero. */
+@keyframes flow-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes flow-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.flow-up {
+  animation: flow-up 44s linear infinite;
+}
+
+.flow-down {
+  animation: flow-down 44s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-up,
+  .flow-down,
+  .animate-rise {
+    animation: none;
+  }
+}

@@ -1,0 +1,18 @@
+# Tooling / editor
+.claude/
+.DS_Store
+
+# Node (frontend)
+node_modules/
+dist/
+*.local
+
+# Python (backend)
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets & local data — never commit these
+.env
+*.db
+*.sqlite3
