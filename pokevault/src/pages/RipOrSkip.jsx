@@ -175,12 +175,12 @@ function VerdictCallout({ agg, count }) {
           <span className="text-ink-muted">Add packs and pulls to see the verdict.</span>
         ) : agg.sillyGoose ? (
           <span className="text-negative">
-            🪿 Silly goose — you’re down {money(Math.abs(agg.net))}. You should’ve kept
+            🪿 Silly goose. You’re down {money(Math.abs(agg.net))}. You should’ve kept
             it sealed or bought the singles.
           </span>
         ) : (
           <span className="text-positive">
-            Worth the rip — you’re up {money(agg.net)} ({percent(agg.roi)}).
+            Worth the rip. You’re up {money(agg.net)} ({percent(agg.roi)}).
           </span>
         )}
       </p>
@@ -529,7 +529,7 @@ function PullManagerModal({ set, onClose, onChanged }) {
   const pulled = detail ? detail.total_pulled : set.total_pulled
 
   return (
-    <Modal open onClose={onClose} title={`${set.name} — pulls`} size="lg">
+    <Modal open onClose={onClose} title={`${set.name}: pulls`} size="lg">
       <div className="mb-4 flex flex-wrap gap-4 rounded-lg border border-border-card bg-surface px-4 py-3 text-sm">
         <span className="text-ink-muted">
           Spent <span className="font-mono text-ink">{money(spent)}</span>
@@ -587,8 +587,8 @@ function PullManagerModal({ set, onClose, onChanged }) {
       )}
       {detail && detail.pulls.some((p) => !p.market_price) && (
         <p className="mt-2 text-xs text-ink-faint">
-          Tip: cards with no price (common for brand-new sets) show “Set price” —
-          click it to enter the value yourself.
+          Tip: cards with no price (common for brand-new sets) show “Set price”.
+          Click it to enter the value yourself.
         </p>
       )}
 

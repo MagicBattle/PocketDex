@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7  # one week
 
-    # PokéWallet card API — card data + real TCGplayer/Cardmarket prices (incl.
+    # PokéWallet card API: card data + real TCGplayer/Cardmarket prices (incl.
     # brand-new sets pokemontcg.io doesn't price yet). Requires a free key.
     pokewallet_api_key: str | None = None
     pokewallet_base_url: str = "https://api.pokewallet.io"

@@ -93,7 +93,7 @@ function NameMode({ renderAction }) {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Card name — e.g. Charizard, Pikachu ex…"
+          placeholder="Card name, e.g. Charizard, Pikachu ex…"
           autoFocus
         />
         <Button type="submit" disabled={loading}>
@@ -232,7 +232,7 @@ function SetMode({ renderAction }) {
             <Input
               value={setQuery}
               onChange={(e) => setSetQuery(e.target.value)}
-              placeholder="Set name — e.g. Ascended Heroes, 151, Obsidian Flames…"
+              placeholder="Set name, e.g. Ascended Heroes, 151, Obsidian Flames…"
               autoFocus
             />
             <Button type="submit" disabled={loading}>
@@ -280,8 +280,8 @@ function SetMode({ renderAction }) {
           )}
           {!loading && setResults === null && !error && (
             <EmptyState title="Browse a whole set" icon="🗂️">
-              Search a set, then filter by rarity and add the cards you pulled — no
-              card-by-card searching.
+              Search a set, then filter by rarity and add the cards you pulled, with
+              no card-by-card searching.
             </EmptyState>
           )}
         </>
@@ -324,7 +324,7 @@ function SetMode({ renderAction }) {
           {tooManyToPrice && (
             <p className="mb-4 text-xs text-ink-faint">
               Showing {shown.length} cards. Filter by rarity ({MAX_AUTOPRICE} or fewer)
-              to load prices — or just add a card and its price fills in.
+              to load prices, or just add a card and its price fills in.
             </p>
           )}
 

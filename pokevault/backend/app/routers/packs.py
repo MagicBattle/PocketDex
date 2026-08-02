@@ -207,7 +207,7 @@ def update_pull(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Manually override a pull's price/quantity — needed for brand-new sets the
+    """Manually override a pull's price/quantity, needed for brand-new sets the
     PokéTCG API has no market price for yet."""
     pack = _get_owned(pack_id, user, db)
     pull = db.get(PackPull, pull_id)

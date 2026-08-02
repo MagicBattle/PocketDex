@@ -15,7 +15,7 @@ from .config import settings
 
 _MAX_RETRIES = 3
 
-# Cache aggressively — the free tier is 100 req/hour. Card/set contents rarely
+# Cache aggressively: the free tier is 100 req/hour. Card/set contents rarely
 # change; prices we tolerate being a few hours stale for a portfolio app.
 _CACHE: dict[str, tuple[float, object]] = {}
 _TTL_SEARCH = 60 * 10       # 10 min
