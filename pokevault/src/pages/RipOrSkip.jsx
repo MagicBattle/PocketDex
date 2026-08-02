@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api } from '../lib/api'
+import { api, withFreshPrice } from '../lib/api'
 import { money, percent } from '../lib/format'
+import CardFinder from '../components/CardFinder'
 import {
   Button,
   Card,
@@ -467,9 +468,6 @@ function EditSetModal({ set, onClose, onSaved }) {
 function PullManagerModal({ set, onClose, onChanged }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState(null)
-  const [searching, setSearching] = useState(false)
   const [busyId, setBusyId] = useState(null)
 
   async function loadDetail() {
@@ -485,24 +483,11 @@ function PullManagerModal({ set, onClose, onChanged }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function search(e) {
-    e.preventDefault()
-    if (!query.trim()) return
-    setSearching(true)
+  async function addPull(rawCard) {
+    setBusyId(rawCard.card_id)
     setError('')
     try {
-      setResults(await api.searchCards(query.trim(), 12))
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setSearching(false)
-    }
-  }
-
-  async function addPull(card) {
-    setBusyId(card.card_id)
-    setError('')
-    try {
+      const card = await withFreshPrice(rawCard)
       await api.addPull(set.id, {
         card_id: card.card_id,
         name: card.name,
@@ -523,6 +508,16 @@ function PullManagerModal({ set, onClose, onChanged }) {
   async function removePull(pullId) {
     try {
       await api.removePull(set.id, pullId)
+      await loadDetail()
+      onChanged()
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  async function updatePull(pullId, price) {
+    try {
+      await api.updatePull(set.id, pullId, { market_price: price })
       await loadDetail()
       onChanged()
     } catch (e) {
@@ -551,51 +546,19 @@ function PullManagerModal({ set, onClose, onChanged }) {
         </span>
       </div>
 
-      <form onSubmit={search} className="mb-4 flex gap-2">
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a card you pulled…"
-          autoFocus
-        />
-        <Button type="submit" disabled={searching}>
-          {searching ? 'Searching…' : 'Search'}
-        </Button>
-      </form>
-
-      {results && (
-        <div className="mb-5 grid max-h-56 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
-          {results.length === 0 && (
-            <p className="col-span-full text-sm text-ink-muted">No cards found.</p>
-          )}
-          {results.map((card) => (
-            <button
-              key={card.card_id}
+      <div className="mb-5">
+        <CardFinder
+          renderAction={(card) => (
+            <Button
               onClick={() => addPull(card)}
               disabled={busyId !== null}
-              className="group relative overflow-hidden rounded-lg border border-border-card bg-surface text-left transition-colors hover:border-accent disabled:opacity-50"
-              title={`Add ${card.name}`}
+              className="px-4 py-2"
             >
-              <div className="aspect-[2.5/3.5] bg-surface-elevated">
-                {card.image_url && (
-                  <img
-                    src={card.image_url}
-                    alt={card.name}
-                    loading="lazy"
-                    className="h-full w-full object-contain"
-                  />
-                )}
-              </div>
-              <div className="p-1.5">
-                <p className="truncate text-xs text-ink">{card.name}</p>
-                <p className="font-mono text-xs text-accent">
-                  {card.market_price ? money(card.market_price) : '-'}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
+              {busyId === card.card_id ? 'Adding…' : '＋ Add pull'}
+            </Button>
+          )}
+        />
+      </div>
 
       <ErrorText>{error}</ErrorText>
 
@@ -608,44 +571,25 @@ function PullManagerModal({ set, onClose, onChanged }) {
         </div>
       ) : detail.pulls.length === 0 ? (
         <p className="py-4 text-sm text-ink-muted">
-          No pulls yet. Search above and click a card to add it.
+          No pulls yet. Find a card above and click “Add pull”.
         </p>
       ) : (
         <div className="space-y-2">
           {detail.pulls.map((p) => (
-            <div
+            <PullRow
               key={p.id}
-              className="flex items-center gap-3 rounded-lg border border-border-card bg-surface p-2"
-            >
-              {p.image_url ? (
-                <img
-                  src={p.image_url}
-                  alt={p.name}
-                  className="h-12 w-9 shrink-0 rounded object-contain"
-                />
-              ) : (
-                <div className="h-12 w-9 shrink-0 rounded bg-surface-elevated" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-ink">{p.name}</p>
-                <p className="truncate text-xs text-ink-faint">{p.set_name || '-'}</p>
-              </div>
-              {p.quantity > 1 && (
-                <span className="text-xs text-ink-faint">×{p.quantity}</span>
-              )}
-              <span className="font-mono text-sm text-accent">
-                {money(p.market_price * p.quantity)}
-              </span>
-              <button
-                onClick={() => removePull(p.id)}
-                className="rounded-lg px-2 py-1 text-ink-faint transition-colors hover:bg-surface-hover hover:text-negative"
-                aria-label="Remove pull"
-              >
-                ✕
-              </button>
-            </div>
+              pull={p}
+              onSave={(price) => updatePull(p.id, price)}
+              onRemove={() => removePull(p.id)}
+            />
           ))}
         </div>
+      )}
+      {detail && detail.pulls.some((p) => !p.market_price) && (
+        <p className="mt-2 text-xs text-ink-faint">
+          Tip: cards with no price (common for brand-new sets) show “Set price” —
+          click it to enter the value yourself.
+        </p>
       )}
 
       <div className="mt-6 flex justify-end">
@@ -654,5 +598,73 @@ function PullManagerModal({ set, onClose, onChanged }) {
         </Button>
       </div>
     </Modal>
+  )
+}
+
+function PullRow({ pull, onSave, onRemove }) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(String(pull.market_price || ''))
+  const [saving, setSaving] = useState(false)
+
+  async function save() {
+    setSaving(true)
+    await onSave(parseFloat(value) || 0)
+    setSaving(false)
+    setEditing(false)
+  }
+
+  return (
+    <div className="flex items-center gap-3 rounded-lg border border-border-card bg-surface p-2">
+      {pull.image_url ? (
+        <img
+          src={pull.image_url}
+          alt={pull.name}
+          className="h-12 w-9 shrink-0 rounded object-contain"
+        />
+      ) : (
+        <div className="h-12 w-9 shrink-0 rounded bg-surface-elevated" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm text-ink">{pull.name}</p>
+        <p className="truncate text-xs text-ink-faint">{pull.set_name || '-'}</p>
+      </div>
+      {pull.quantity > 1 && (
+        <span className="text-xs text-ink-faint">×{pull.quantity}</span>
+      )}
+      {editing ? (
+        <div className="flex items-center gap-1">
+          <span className="text-ink-faint">$</span>
+          <Input
+            type="number"
+            step="0.01"
+            min="0"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="w-24 px-2 py-1"
+            autoFocus
+          />
+          <Button onClick={save} disabled={saving} className="px-3 py-1">
+            {saving ? '…' : 'Save'}
+          </Button>
+        </div>
+      ) : (
+        <button
+          onClick={() => setEditing(true)}
+          className={`font-mono text-sm hover:underline ${
+            pull.market_price ? 'text-accent' : 'text-ink-faint'
+          }`}
+          title="Click to set the price yourself"
+        >
+          {pull.market_price ? money(pull.market_price * pull.quantity) : 'Set price'}
+        </button>
+      )}
+      <button
+        onClick={onRemove}
+        className="rounded-lg px-2 py-1 text-ink-faint transition-colors hover:bg-surface-hover hover:text-negative"
+        aria-label="Remove pull"
+      >
+        ✕
+      </button>
+    </div>
   )
 }

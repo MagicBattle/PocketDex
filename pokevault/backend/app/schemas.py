@@ -39,6 +39,15 @@ class Card(BaseModel):
     market_price: float = 0.0
 
 
+class SetOut(BaseModel):
+    set_id: str
+    name: str
+    series: str = ""
+    release_date: str = ""
+    total: int = 0
+    logo_url: str = ""
+
+
 # ---- Folder cards ----
 class FolderCardCreate(BaseModel):
     card_id: str
@@ -113,6 +122,11 @@ class PackPullCreate(BaseModel):
     image_url: str = ""
     market_price: float = Field(default=0.0, ge=0)
     quantity: int = Field(default=1, ge=1)
+
+
+class PackPullUpdate(BaseModel):
+    market_price: float | None = Field(default=None, ge=0)
+    quantity: int | None = Field(default=None, ge=1)
 
 
 class PackPullOut(BaseModel):

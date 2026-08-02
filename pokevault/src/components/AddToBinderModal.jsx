@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../lib/api'
+import { api, withFreshPrice } from '../lib/api'
 import { Button, ErrorText, Input, Modal, Spinner } from './ui'
 
 // Lets the user drop a given card into one of their binders, or spin up a new
@@ -24,13 +24,14 @@ export default function AddToBinderModal({ card, open, onClose, onAdded }) {
     setBusyId(folderId)
     setError('')
     try {
+      const priced = await withFreshPrice(card)
       await api.addCardToFolder(folderId, {
-        card_id: card.card_id,
-        name: card.name,
-        set_name: card.set_name,
-        image_url: card.image_url,
-        rarity: card.rarity,
-        market_price: card.market_price,
+        card_id: priced.card_id,
+        name: priced.name,
+        set_name: priced.set_name,
+        image_url: priced.image_url,
+        rarity: priced.rarity,
+        market_price: priced.market_price,
         quantity: 1,
       })
       onAdded?.()

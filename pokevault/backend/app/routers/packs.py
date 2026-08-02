@@ -8,6 +8,7 @@ from ..models import PackPull, PackSet, User
 from ..schemas import (
     PackPullCreate,
     PackPullOut,
+    PackPullUpdate,
     PackSetCreate,
     PackSetDetail,
     PackSetOut,
@@ -193,6 +194,29 @@ def add_pull(
 
     pull = PackPull(pack_set_id=pack.id, **payload.model_dump())
     db.add(pull)
+    db.commit()
+    db.refresh(pull)
+    return PackPullOut.model_validate(pull)
+
+
+@router.patch("/{pack_id}/pulls/{pull_id}", response_model=PackPullOut)
+def update_pull(
+    pack_id: int,
+    pull_id: int,
+    payload: PackPullUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Manually override a pull's price/quantity — needed for brand-new sets the
+    PokéTCG API has no market price for yet."""
+    pack = _get_owned(pack_id, user, db)
+    pull = db.get(PackPull, pull_id)
+    if pull is None or pull.pack_set_id != pack.id:
+        raise HTTPException(status_code=404, detail="Pull not found in this set.")
+    if payload.market_price is not None:
+        pull.market_price = payload.market_price
+    if payload.quantity is not None:
+        pull.quantity = payload.quantity
     db.commit()
     db.refresh(pull)
     return PackPullOut.model_validate(pull)

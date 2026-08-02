@@ -2,7 +2,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from .. import poketcg
+from .. import cards_api as poketcg
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import User, WishlistItem

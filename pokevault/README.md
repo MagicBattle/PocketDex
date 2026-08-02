@@ -7,7 +7,7 @@ track pack-opening ROI, and watch cards against a target price.
 ![stack](https://img.shields.io/badge/React-19-61dafb) ![stack](https://img.shields.io/badge/FastAPI-0.115-009688) ![stack](https://img.shields.io/badge/PostgreSQL-ready-336791)
 
 ## Features
-- **Live card search:** real art, sets, and market prices via the PokéTCG API.
+- **Live card search:** real art, sets, and market prices via the PokéWallet API.
 - **Binders:** folder your cards, see live per-binder totals, **share a binder by
   link** and let others **copy it** into their own vault.
 - **Rip or Skip:** log pack openings and get an honest ROI reality check: total
@@ -23,7 +23,7 @@ track pack-opening ROI, and watch cards against a target price.
 | Frontend  | React 19, Vite, React Router, Tailwind CSS v4 |
 | Backend   | Python, FastAPI, SQLAlchemy 2.0, PyJWT, bcrypt, httpx |
 | Database  | SQLite (local) / PostgreSQL (production) |
-| External  | [PokéTCG API](https://pokemontcg.io) |
+| External  | [PokéWallet API](https://www.pokewallet.io) |
 | Deploy    | Vercel (frontend) + Render (backend + Postgres) |
 
 ## Repo layout
@@ -56,8 +56,9 @@ npm run dev
 
 Open http://localhost:5173, sign up, and start building your vault.
 
-> **Tip:** grab a free PokéTCG API key at https://dev.pokemontcg.io/. The keyless
-> tier is heavily rate-limited and card search will be flaky without one.
+> **Tip:** grab a free PokéWallet API key (no credit card) at
+> https://www.pokewallet.io/ and set `POKEWALLET_API_KEY` in `backend/.env`.
+> It provides card data plus real TCGplayer/Cardmarket prices, including new sets.
 
 ## Deployment
 - **Frontend → Vercel:** import the repo, root = `pokevault`, framework = Vite. Set

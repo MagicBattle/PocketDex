@@ -17,9 +17,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7  # one week
 
-    # PokéTCG API. Works without a key, but a key raises the rate limit.
-    poketcg_api_key: str | None = None
-    poketcg_base_url: str = "https://api.pokemontcg.io/v2"
+    # PokéWallet card API — card data + real TCGplayer/Cardmarket prices (incl.
+    # brand-new sets pokemontcg.io doesn't price yet). Requires a free key.
+    pokewallet_api_key: str | None = None
+    pokewallet_base_url: str = "https://api.pokewallet.io"
 
     # Comma-separated list of origins allowed by CORS (the deployed frontend).
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

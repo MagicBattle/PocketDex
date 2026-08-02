@@ -79,6 +79,12 @@ export const api = {
     request(`/api/cards/search?q=${encodeURIComponent(q)}&page_size=${pageSize}`, {
       auth: false,
     }),
+  searchSets: (q) =>
+    request(`/api/cards/sets?q=${encodeURIComponent(q)}`, { auth: false }),
+  getSetCards: (setId) =>
+    request(`/api/cards/set/${encodeURIComponent(setId)}`, { auth: false }),
+  getCard: (id) =>
+    request(`/api/cards/${encodeURIComponent(id)}`, { auth: false }),
 
   // Binders (folders)
   listFolders: () => request('/api/folders'),
@@ -109,6 +115,8 @@ export const api = {
   deletePackSet: (id) => request(`/api/packs/${id}`, { method: 'DELETE' }),
   addPull: (id, pull) =>
     request(`/api/packs/${id}/pulls`, { method: 'POST', body: pull }),
+  updatePull: (id, pullId, payload) =>
+    request(`/api/packs/${id}/pulls/${pullId}`, { method: 'PATCH', body: payload }),
   removePull: (id, pullId) =>
     request(`/api/packs/${id}/pulls/${pullId}`, { method: 'DELETE' }),
 
@@ -121,4 +129,21 @@ export const api = {
   refreshWishlist: (id) =>
     request(`/api/wishlist/${id}/refresh`, { method: 'POST' }),
   deleteWishlist: (id) => request(`/api/wishlist/${id}`, { method: 'DELETE' }),
+}
+
+// Set-browse cards arrive without a price (the set endpoint omits pricing), so
+// before saving one we fetch its real market price from the single-card endpoint.
+// Cards from name search already carry a price and skip the extra call.
+export async function withFreshPrice(card) {
+  if (card.market_price) return card
+  try {
+    const full = await api.getCard(card.card_id)
+    return {
+      ...card,
+      market_price: full.market_price || 0,
+      image_url: card.image_url || full.image_url || '',
+    }
+  } catch {
+    return card
+  }
 }
