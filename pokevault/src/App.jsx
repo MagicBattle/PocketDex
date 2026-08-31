@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
+import PausedLogin from './components/PausedLogin'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -17,8 +18,25 @@ function App() {
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      {/* Account login is paused: both of these sign in as betatester and go
+          to the vault, and fall back to the real form if the server is not in
+          demo mode. */}
+      <Route
+        path="/login"
+        element={
+          <PausedLogin>
+            <Login />
+          </PausedLogin>
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          <PausedLogin>
+            <Signup />
+          </PausedLogin>
+        }
+      />
       <Route path="/shared/:shareId" element={<SharedBinder />} />
 
       {/* Authenticated app */}

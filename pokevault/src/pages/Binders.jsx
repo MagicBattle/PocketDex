@@ -12,6 +12,7 @@ import {
   PageHeader,
   Spinner,
 } from '../components/ui'
+import { paths } from '../components/Mark'
 
 export default function Binders() {
   const [folders, setFolders] = useState(null)
@@ -67,7 +68,7 @@ export default function Binders() {
       ) : folders.length === 0 ? (
         <EmptyState
           title="No binders yet"
-          icon="📕"
+          icon={paths.binders}
           action={<Button onClick={() => setShowCreate(true)}>Create your first binder</Button>}
         >
           Group your cards into folders (a set collection, your PC box, cards for

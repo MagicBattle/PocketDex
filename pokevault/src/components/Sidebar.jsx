@@ -1,89 +1,156 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-
-// Inline icons keep the bundle dependency-free.
-const icons = {
-  overview: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
-  search: 'M21 21l-5.2-5.2M17 11a6 6 0 11-12 0 6 6 0 0112 0z',
-  binders:
-    'M5 3h11a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm0 0v18M9 3v18',
-  rip: 'M12 2l2.5 6.5L21 9l-5 4 1.5 7L12 16l-5.5 4L8 13 3 9l6.5-.5z',
-  watchlist:
-    'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
-}
+import { Icon, Mark, paths } from './Mark'
 
 const links = [
-  { to: '/dashboard', label: 'Overview', icon: icons.overview },
-  { to: '/search', label: 'Find Cards', icon: icons.search },
-  { to: '/binders', label: 'Binders', icon: icons.binders },
-  { to: '/rip-or-skip', label: 'Rip or Skip', icon: icons.rip },
-  { to: '/watchlist', label: 'Watchlist', icon: icons.watchlist },
+  { to: '/dashboard', label: 'Overview', short: 'Vault', icon: paths.overview },
+  { to: '/search', label: 'Find cards', short: 'Find', icon: paths.search },
+  { to: '/binders', label: 'Binders', short: 'Binders', icon: paths.binders },
+  { to: '/rip-or-skip', label: 'Rip or skip', short: 'Rip', icon: paths.rip },
+  { to: '/watchlist', label: 'Watchlist', short: 'Watch', icon: paths.watchlist },
 ]
 
-function Icon({ d }) {
+function Brand({ className = '' }) {
   return (
-    <svg
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
+    <div className={`group flex items-center gap-2.5 ${className}`}>
+      <Mark className="h-6 w-6 text-accent transition-transform duration-500 group-hover:rotate-90" />
+      <span className="font-mono text-sm font-semibold tracking-[0.14em] text-ink uppercase">
+        PokeVault
+      </span>
+    </div>
   )
 }
 
+/* Signing out has to leave the signed in app, not just clear the session.
+   While account login is paused, any signed in route immediately takes the
+   betatester account again, so a logout that stayed put would look broken. */
+function useSignOut() {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  return () => {
+    // Leave the route first. Clearing the session while a signed in route is
+    // still mounted lets its auto sign in effect fire one last time and take a
+    // fresh token, so the session would come back the moment it was dropped.
+    navigate('/', { replace: true })
+    logout()
+  }
+}
+
+/* Desktop rail. The active destination is marked the way the rest of the app
+   marks direction: an arrow that slides in, not a filled pill. */
 export default function Sidebar() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
+  const signOut = useSignOut()
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col border-r border-border bg-surface px-4 py-6">
-      <div className="mb-8 flex items-center gap-2.5 px-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-ink">
-          PV
-        </span>
-        <span className="font-display text-lg font-bold text-ink">PokeVault</span>
+    <aside className="hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
+      <div className="mb-9 px-2">
+        <Brand />
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav className="flex flex-1 flex-col">
         {links.map(({ to, label, icon }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              `group flex items-center gap-3 rounded-sm px-2 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition-colors ${
                 isActive
-                  ? 'bg-surface-active text-accent'
-                  : 'text-ink-secondary hover:bg-surface-hover hover:text-ink'
+                  ? 'text-accent'
+                  : 'text-ink-muted hover:text-ink'
               }`
             }
           >
-            <Icon d={icon} />
-            {label}
+            {({ isActive }) => (
+              <>
+                <span
+                  className={`w-3 shrink-0 transition-all duration-300 ${
+                    isActive ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0'
+                  }`}
+                >
+                  &gt;
+                </span>
+                <Icon d={icon} className="h-4.5 w-4.5 shrink-0" />
+                {label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
 
       <div className="mt-4 border-t border-border pt-4">
         <div className="mb-3 flex items-center gap-3 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-hover text-xs font-bold text-ink">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-border-input font-mono text-xs font-semibold text-accent">
             {user?.username?.[0]?.toUpperCase() || '?'}
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-ink">{user?.username}</p>
-            <p className="truncate text-xs text-ink-faint">{user?.email}</p>
+            <p className="truncate font-mono text-[10px] tracking-[0.08em] text-ink-muted">
+              {user?.email}
+            </p>
           </div>
         </div>
         <button
-          onClick={logout}
-          className="w-full rounded-lg px-3 py-2 text-left text-sm text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+          onClick={signOut}
+          className="w-full rounded-sm px-2 py-2 text-left font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase transition-colors hover:text-negative"
         >
           Log out
         </button>
       </div>
     </aside>
+  )
+}
+
+/* Small screens: a brand bar up top and a thumb-reachable tab bar at the bottom,
+   using the same destinations and icons as the desktop rail. */
+export function MobileTopBar() {
+  const { user } = useAuth()
+  const signOut = useSignOut()
+
+  return (
+    <header className="flex items-center justify-between border-b border-border bg-surface px-5 py-3 lg:hidden">
+      <Brand />
+      <button
+        onClick={signOut}
+        className="flex items-center gap-2.5 rounded-sm px-2 py-1.5 font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase transition-colors hover:text-negative"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-sm border border-border-input font-mono text-[11px] font-semibold text-accent">
+          {user?.username?.[0]?.toUpperCase() || '?'}
+        </span>
+        Log out
+      </button>
+    </header>
+  )
+}
+
+export function MobileTabBar() {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      {links.map(({ to, short, icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          className={({ isActive }) =>
+            `relative flex flex-1 flex-col items-center gap-1 py-2.5 font-mono text-[10px] font-medium tracking-[0.1em] uppercase transition-colors ${
+              isActive ? 'text-accent' : 'text-ink-muted'
+            }`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              {/* The active tab is topped by the same hairline the rest of the
+                  app uses for structure, lit. */}
+              <span
+                className={`absolute inset-x-4 top-0 h-px transition-opacity duration-300 ${
+                  isActive ? 'bg-accent opacity-100' : 'opacity-0'
+                }`}
+              />
+              <Icon d={icon} className="h-5 w-5 shrink-0" />
+              {short}
+            </>
+          )}
+        </NavLink>
+      ))}
+    </nav>
   )
 }

@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     pokewallet_api_key: str | None = None
     pokewallet_base_url: str = "https://api.pokewallet.io"
 
+    # Demo mode: exposes POST /api/auth/demo, which signs anyone in as a shared
+    # "betatester" account without a password. It is an auth bypass, so it
+    # defaults off and is turned on per environment in a local .env that is
+    # never committed. Never enable it on a deployment holding real accounts.
+    demo_mode: bool = False
+
     # Comma-separated list of origins allowed by CORS (the deployed frontend).
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

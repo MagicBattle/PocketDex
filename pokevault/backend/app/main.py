@@ -1,3 +1,4 @@
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -24,6 +25,15 @@ app.include_router(cards.router)
 app.include_router(folders.router)
 app.include_router(packs.router)
 app.include_router(wishlist.router)
+
+
+# A running app that anyone can sign into as betatester should say so out loud
+# every time it starts, so this can never be on by accident.
+if settings.demo_mode:
+    logging.getLogger("uvicorn.error").warning(
+        "DEMO_MODE is on: POST /api/auth/demo signs any caller in as "
+        "betatester without a password. Do not run this against real accounts."
+    )
 
 
 @app.get("/api/health", tags=["meta"])

@@ -13,6 +13,7 @@ import {
   PageHeader,
   Spinner,
 } from '../components/ui'
+import { paths } from '../components/Mark'
 
 export default function RipOrSkip() {
   const [sets, setSets] = useState(null)
@@ -79,7 +80,7 @@ export default function RipOrSkip() {
       {sets.length === 0 ? (
         <EmptyState
           title="No sets yet"
-          icon="🎴"
+          icon={paths.rip}
           action={<Button onClick={() => setShowAdd(true)}>Add your first set</Button>}
         >
           Add a set you’ve been ripping (like Ascended Heroes), log how many packs

@@ -11,13 +11,24 @@ export default function AddToBinderModal({ card, open, onClose, onAdded }) {
   const [newName, setNewName] = useState('')
   const [creating, setCreating] = useState(false)
 
-  useEffect(() => {
-    if (!open) return
+  function loadFolders() {
     setError('')
+    setFolders(null)
     api
       .listFolders()
       .then(setFolders)
-      .catch((e) => setError(e.message))
+      // Fall through to an empty list on failure: leaving folders at null would
+      // strand the modal on its loading spinner with no way out.
+      .catch((e) => {
+        setError(e.message)
+        setFolders([])
+      })
+  }
+
+  useEffect(() => {
+    if (!open) return
+    loadFolders()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   async function addTo(folderId) {
@@ -68,7 +79,7 @@ export default function AddToBinderModal({ card, open, onClose, onAdded }) {
       ) : (
         <>
           <div className="mb-4 max-h-60 space-y-2 overflow-y-auto">
-            {folders.length === 0 && (
+            {folders.length === 0 && !error && (
               <p className="text-sm text-ink-muted">
                 No binders yet. Create your first one below.
               </p>
@@ -105,8 +116,22 @@ export default function AddToBinderModal({ card, open, onClose, onAdded }) {
               Create
             </Button>
           </form>
-          <ErrorText>{error}</ErrorText>
         </>
+      )}
+
+      {/* Outside the loading branch so a failed load is always reported rather
+          than leaving the user staring at a spinner. */}
+      {error && (
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <ErrorText>{error}</ErrorText>
+          <Button
+            variant="secondary"
+            onClick={loadFolders}
+            className="shrink-0 px-4 py-1.5"
+          >
+            Retry
+          </Button>
+        </div>
       )}
     </Modal>
   )

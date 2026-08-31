@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { money } from '../lib/format'
 import CardTile from '../components/CardTile'
 import { Button, EmptyState, ErrorText, Spinner } from '../components/ui'
+import { paths } from '../components/Mark'
 
 export default function BinderDetail() {
   const { id } = useParams()
@@ -118,7 +119,7 @@ export default function BinderDetail() {
       {folder.cards.length === 0 ? (
         <EmptyState
           title="This binder is empty"
-          icon="🗂️"
+          icon={paths.binders}
           action={<Button as={Link} to="/search">Find cards to add</Button>}
         >
           Head to Find Cards and drop some cards in here.

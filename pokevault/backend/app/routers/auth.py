@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..database import get_db
+from ..demo import get_or_create_demo_user
 from ..deps import get_current_user
 from ..models import User
 from ..schemas import Token, UserCreate, UserLogin, UserOut
@@ -46,6 +48,22 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password.",
         )
+    token = create_access_token(user.id)
+    return Token(access_token=token, user=UserOut.model_validate(user))
+
+
+@router.post("/demo", response_model=Token)
+def demo(db: Session = Depends(get_db)):
+    """Signs the caller in as the shared betatester account, no password.
+
+    This is an authentication bypass. It exists so the app can be worked on
+    without a login, it is off unless DEMO_MODE is set, and when it is off it
+    answers 404 rather than 403 so it does not advertise that it is here.
+    """
+    if not settings.demo_mode:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
+
+    user = get_or_create_demo_user(db)
     token = create_access_token(user.id)
     return Token(access_token=token, user=UserOut.model_validate(user))
 

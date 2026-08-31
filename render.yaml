@@ -1,6 +1,12 @@
 # Render Blueprint (must live at the repo root so Render auto-detects it).
-# Provisions the FastAPI service + a free Postgres database.
 # Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: pokevault-db
+    plan: free
+    databaseName: pokevault
+    user: pokevault
+
 services:
   - type: web
     name: pokevault-api
@@ -10,11 +16,24 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
+      # Wired straight from the database above, so there is nothing to paste.
+      # Render hands out a postgres:// URL and app/database.py rewrites it to
+      # the postgresql:// scheme SQLAlchemy wants.
       - key: DATABASE_URL
-        sync: false # paste your Supabase Session-pooler connection string
+        fromDatabase:
+          name: pokevault-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
-      - key: POKETCG_API_KEY
-        sync: false # set in the Render dashboard
+      # Must be this exact name. config.py reads `pokewallet_api_key`.
+      - key: POKEWALLET_API_KEY
+        sync: false
+      # Skips the login screen and signs every visitor into the shared
+      # betatester account. On for beta testing. The account is public and
+      # anyone can edit it, so set this to false once real accounts matter.
+      - key: DEMO_MODE
+        value: "true"
+      # Set to the Vercel URL after the first frontend deploy, or the browser
+      # blocks every API call.
       - key: CORS_ORIGINS
-        sync: false # set to your Vercel URL, e.g. https://pokevault.vercel.app
+        sync: false

@@ -42,10 +42,12 @@ def _cache_set(key: str, value: object, ttl: int) -> None:
     _CACHE[key] = (time.time() + ttl, value)
 
 
-async def _get(path: str, params: dict | None = None) -> httpx.Response:
+async def _get(
+    path: str, params: dict | None = None, timeout: float = 20
+) -> httpx.Response:
     """GET with retry/backoff on 429/5xx."""
     last_exc: Exception | None = None
-    async with httpx.AsyncClient(timeout=20) as client:
+    async with httpx.AsyncClient(timeout=timeout) as client:
         for attempt in range(_MAX_RETRIES):
             try:
                 resp = await client.get(
@@ -145,7 +147,9 @@ async def get_card(card_id: str) -> dict | None:
     if cached is not None:
         return cached  # type: ignore[return-value]
 
-    resp = await _get(f"/cards/{card_id}")
+    # Short timeout: this call sits in the path of an interactive save, so a slow
+    # upstream must fail fast rather than stall the user's action.
+    resp = await _get(f"/cards/{card_id}", timeout=6)
     if resp.status_code == 404:
         return None
     resp.raise_for_status()

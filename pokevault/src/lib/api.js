@@ -73,6 +73,10 @@ export const api = {
   login: (payload) =>
     request('/api/auth/login', { method: 'POST', body: payload, auth: false }),
   me: () => request('/api/auth/me'),
+  /* Signs in as the shared betatester account. The server answers 404 unless
+     it is running with DEMO_MODE on, which is how the app knows whether the
+     login screen still applies. */
+  demoLogin: () => request('/api/auth/demo', { method: 'POST', auth: false }),
 
   // Cards
   searchCards: (q, pageSize = 24) =>
@@ -88,6 +92,7 @@ export const api = {
 
   // Binders (folders)
   listFolders: () => request('/api/folders'),
+  topCards: (limit = 5) => request(`/api/folders/top-cards?limit=${limit}`),
   getFolder: (id) => request(`/api/folders/${id}`),
   createFolder: (payload) =>
     request('/api/folders', { method: 'POST', body: payload }),
@@ -98,8 +103,13 @@ export const api = {
     request(`/api/folders/${id}/cards`, { method: 'POST', body: card }),
   removeCardFromFolder: (id, rowId) =>
     request(`/api/folders/${id}/cards/${rowId}`, { method: 'DELETE' }),
+  /* How the vault's value splits by binder and by rarity, aggregated server
+     side so it describes the whole collection and not just the top few. */
+  composition: () => request('/api/folders/composition'),
+
   getSharedFolder: (shareId) =>
     request(`/api/folders/shared/${shareId}`, { auth: false }),
+
   copySharedFolder: (shareId) =>
     request(`/api/folders/shared/${shareId}/copy`, { method: 'POST' }),
 
@@ -134,10 +144,25 @@ export const api = {
 // Set-browse cards arrive without a price (the set endpoint omits pricing), so
 // before saving one we fetch its real market price from the single-card endpoint.
 // Cards from name search already carry a price and skip the extra call.
+//
+// The lookup is capped: saving the card is the user's actual intent, and the
+// upstream price API can be slow or rate-limited. If it does not answer in time
+// we save at the price we have rather than hanging the action, and the price can
+// be refreshed later.
+const PRICE_LOOKUP_TIMEOUT_MS = 4000
+
 export async function withFreshPrice(card) {
   if (card.market_price) return card
   try {
-    const full = await api.getCard(card.card_id)
+    const full = await Promise.race([
+      api.getCard(card.card_id),
+      new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new Error('price lookup timed out')),
+          PRICE_LOOKUP_TIMEOUT_MS
+        )
+      ),
+    ])
     return {
       ...card,
       market_price: full.market_price || 0,

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import CardTile from './CardTile'
 import { Button, EmptyState, ErrorText, Input, Spinner } from './ui'
+import { paths } from './Mark'
 
 // The set-browse endpoint returns no prices, and there's no batch price lookup,
 // so we fetch prices one card at a time via /cards/:id. Only auto-price a
@@ -108,7 +109,7 @@ function NameMode({ renderAction }) {
         </div>
       )}
       {!loading && results && results.length === 0 && (
-        <EmptyState title="No cards found" icon="🔍">
+        <EmptyState title="No cards found" icon={paths.search}>
           Try another spelling or the “By set” tab.
         </EmptyState>
       )}
@@ -116,7 +117,7 @@ function NameMode({ renderAction }) {
         <ResultGrid cards={results} renderAction={renderAction} />
       )}
       {!loading && results === null && !error && (
-        <EmptyState title="Search by card name" icon="✦">
+        <EmptyState title="Search by card name" icon={paths.search}>
           Type a card name above, or switch to “By set” to browse a whole set.
         </EmptyState>
       )}
@@ -247,7 +248,7 @@ function SetMode({ renderAction }) {
             </div>
           )}
           {!loading && setResults && setResults.length === 0 && (
-            <EmptyState title="No sets found" icon="🔍">
+            <EmptyState title="No sets found" icon={paths.search}>
               Check the spelling, or try a shorter name.
             </EmptyState>
           )}
@@ -279,7 +280,7 @@ function SetMode({ renderAction }) {
             </div>
           )}
           {!loading && setResults === null && !error && (
-            <EmptyState title="Browse a whole set" icon="🗂️">
+            <EmptyState title="Browse a whole set" icon={paths.binders}>
               Search a set, then filter by rarity and add the cards you pulled, with
               no card-by-card searching.
             </EmptyState>

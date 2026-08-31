@@ -1,16 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import Folder, FolderCard, User
 from ..schemas import (
+    Composition,
     FolderCardCreate,
     FolderCardOut,
     FolderCreate,
     FolderDetail,
     FolderSummary,
     FolderUpdate,
+    TopCardOut,
 )
 
 router = APIRouter(prefix="/api/folders", tags=["folders"])
@@ -52,6 +54,83 @@ def list_folders(
         .all()
     )
     return [_summary(f) for f in folders]
+
+
+# Declared before /{folder_id} so "top-cards" isn't parsed as a folder id.
+@router.get("/top-cards", response_model=list[TopCardOut])
+def top_cards(
+    limit: int = Query(5, ge=1, le=20),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """The user's most valuable cards across every binder, priciest first."""
+    rows = (
+        db.query(FolderCard)
+        .join(Folder, FolderCard.folder_id == Folder.id)
+        .filter(Folder.owner_id == user.id)
+        .all()
+    )
+    rows.sort(key=lambda c: c.market_price * c.quantity, reverse=True)
+
+    out: list[TopCardOut] = []
+    for card in rows[:limit]:
+        item = TopCardOut.model_validate(card)
+        item.folder_id = card.folder_id
+        item.folder_name = card.folder.name if card.folder else ""
+        item.line_value = round(card.market_price * card.quantity, 2)
+        out.append(item)
+    return out
+
+
+@router.get("/composition", response_model=Composition)
+def composition(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """How the vault's value is split, by binder and by rarity.
+
+    Aggregated here rather than in the browser because the client only ever
+    holds the top handful of cards. A split computed from those would quietly
+    describe a slice of the collection as though it were all of it.
+    """
+    rows = (
+        db.query(FolderCard, Folder)
+        .join(Folder, FolderCard.folder_id == Folder.id)
+        .filter(Folder.owner_id == user.id)
+        .all()
+    )
+
+    by_binder: dict[int, dict] = {}
+    by_rarity: dict[str, dict] = {}
+    total_value = 0.0
+    total_cards = 0
+    top_line = 0.0
+
+    for card, folder in rows:
+        line = card.market_price * card.quantity
+        total_value += line
+        total_cards += card.quantity
+        top_line = max(top_line, line)
+
+        binder = by_binder.setdefault(
+            folder.id, {"id": folder.id, "name": folder.name, "value": 0.0, "cards": 0}
+        )
+        binder["value"] += line
+        binder["cards"] += card.quantity
+
+        label = card.rarity.strip() or "Unlabelled"
+        bucket = by_rarity.setdefault(label, {"rarity": label, "value": 0.0, "cards": 0})
+        bucket["value"] += line
+        bucket["cards"] += card.quantity
+
+    return Composition(
+        total_value=round(total_value, 2),
+        total_cards=total_cards,
+        # The share of the whole vault sitting in its single most valuable line.
+        top_share=round(top_line / total_value, 4) if total_value > 0 else 0.0,
+        by_binder=sorted(by_binder.values(), key=lambda b: b["value"], reverse=True),
+        by_rarity=sorted(by_rarity.values(), key=lambda r: r["value"], reverse=True),
+    )
 
 
 @router.post("", response_model=FolderDetail, status_code=status.HTTP_201_CREATED)

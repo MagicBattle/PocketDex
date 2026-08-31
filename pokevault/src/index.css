@@ -1,40 +1,66 @@
 @import "tailwindcss";
 
+/* ===========================================================================
+   VAULT TERMINAL
+   A card portfolio read as instrumentation. True black ground, hairline
+   structure, monospace telemetry, and one holographic accent borrowed from the
+   thing the product is actually about: foil tilted into the light.
+   =========================================================================== */
+
 @theme {
-  --color-ink: hsl(60 20% 95%);
-  --color-ink-secondary: hsl(60 2% 62%);
-  --color-ink-muted: hsl(60 2% 48%);
-  --color-ink-faint: hsl(60 2% 38%);
-  /* Secondary text that sits on the warm callout: tinted from its hue, not gray. */
-  --color-ink-callout: hsl(38 22% 66%);
+  /* Ground. OLED black, with planes lifted by 2-3% and cooled, never grayed. */
+  --color-bg: hsl(200 18% 3.5%);
+  --color-surface: hsl(200 14% 4%);
+  --color-surface-elevated: hsl(200 12% 6.5%);
+  --color-surface-hover: hsl(200 12% 10%);
+  --color-surface-active: hsl(174 30% 9%);
+  --color-callout: hsl(174 24% 7%);
 
-  --color-accent: hsl(48 100% 51%);
-  --color-accent-hover: hsl(48 100% 58%);
-  --color-accent-ink: hsl(51 100% 5%);
-  --color-positive: hsl(133 54% 66%);
-  --color-negative: hsl(12 82% 69%);
+  /* Text. Every step stays above 4.5:1 on the black ground except -faint,
+     which is reserved for hairline chrome that repeats a visible label. */
+  --color-ink: hsl(180 12% 97%);
+  --color-ink-secondary: hsl(192 10% 72%);
+  --color-ink-muted: hsl(195 8% 57%);
+  --color-ink-faint: hsl(197 9% 46%);
+  --color-ink-callout: hsl(174 18% 68%);
 
-  --color-bg: hsl(0 0% 5%);
-  --color-surface: hsl(0 0% 7%);
-  --color-surface-elevated: hsl(0 0% 9%);
-  --color-surface-hover: hsl(0 0% 11%);
-  --color-surface-active: hsl(48 20% 10%);
-  --color-callout: hsl(23 17% 9%);
+  /* Accent. Foil cyan leads; magenta is its counter-tilt, used for the holo
+     signal only, never as a second button color. */
+  --color-accent: hsl(172 100% 55%);
+  --color-accent-hover: hsl(172 100% 70%);
+  --color-accent-ink: hsl(176 100% 4%);
+  --color-holo: hsl(300 92% 70%);
+  --color-positive: hsl(150 82% 58%);
+  --color-negative: hsl(8 95% 67%);
 
-  --color-border: hsl(0 0% 12%);
-  --color-border-card: hsl(0 0% 14%);
-  --color-border-input: hsl(0 0% 20%);
-  --color-border-callout: hsl(40 47% 15%);
+  /* Structure. On true black, depth is hairlines, not shadow. */
+  --color-border: hsl(200 12% 12%);
+  --color-border-card: hsl(200 12% 15%);
+  --color-border-input: hsl(196 13% 24%);
+  --color-border-callout: hsl(174 30% 18%);
 
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-sans: 'Archivo Variable', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'SF Mono', monospace;
 
-  /* Elevation: every shadow carries an offset and a soft blur, never a flat halo. */
-  --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.4), 0 10px 30px -16px hsl(0 0% 0% / 0.7);
-  --shadow-pop: 0 4px 12px hsl(0 0% 0% / 0.35), 0 24px 60px -20px hsl(0 0% 0% / 0.75);
-  --shadow-accent: 0 10px 34px -12px hsl(48 100% 51% / 0.30);
+  /* Elevation reads as a lit top edge plus a cast, with a trace of accent
+     bounce so panels sit in the world instead of on it. */
+  --shadow-card:
+    inset 0 1px 0 hsl(180 40% 100% / 0.035),
+    0 1px 2px hsl(0 0% 0% / 0.8),
+    0 18px 40px -28px hsl(172 100% 40% / 0.22);
+  --shadow-pop:
+    inset 0 1px 0 hsl(180 40% 100% / 0.05),
+    0 6px 16px hsl(0 0% 0% / 0.7),
+    0 40px 90px -40px hsl(172 100% 45% / 0.3);
+  --shadow-accent:
+    0 1px 2px hsl(176 100% 4% / 0.5),
+    0 12px 30px -14px hsl(172 100% 50% / 0.55);
 }
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
 
 body {
   margin: 0;
@@ -45,76 +71,760 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Display face for headings and the brand: tight tracking, balanced wraps. */
+/* The display voice: Archivo pushed to its widest optical width and heaviest
+   weight. Expanded black at size is the whole typographic idea here. */
 h1,
 h2,
 h3,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-/* Tabular figures so prices and stats align in columns. */
+/* Chrome and data. Martian Mono is doing measurement work, not costume work:
+   prices, counts, percentages, set codes, and system labels. */
 .font-mono {
-  font-feature-settings: 'tnum' 1;
-  letter-spacing: -0.01em;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+  letter-spacing: -0.02em;
 }
 
-/* Consistent keyboard focus for interactive elements. */
+/* The instrument label: the repeating small-caps mono tag on every readout. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Browser surfaces. The parts nobody draws still belong to the design.
+   -------------------------------------------------------------------------- */
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+:root {
+  caret-color: var(--color-accent);
+  color-scheme: dark;
+  scrollbar-color: var(--color-border-input) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-input);
+  border: 3px solid var(--color-bg);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-faint);
+}
+
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
-/* One authored entrance for the hero, easing out from an already-visible default. */
-@keyframes rise {
+/* --------------------------------------------------------------------------
+   Film. A single fixed grain plate and a scanline field over the whole app,
+   both non-interactive, both cheap: one repeating tile, one gradient.
+   -------------------------------------------------------------------------- */
+
+.film::before,
+.film::after {
+  content: '';
+  position: fixed;
+  inset: -100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.film::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  animation: grain 0.7s steps(4) infinite;
+}
+
+.film::after {
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    hsl(180 40% 100% / 0.018) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-3%, 2%, 0); }
+  50% { transform: translate3d(2%, -3%, 0); }
+  75% { transform: translate3d(-2%, -2%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   The authored moment: the gate. Card art resolves out of an ASCII halftone,
+   the counter lands, and the mask blows open into the page behind it.
+   -------------------------------------------------------------------------- */
+
+@keyframes gate-out {
+  from {
+    opacity: 1;
+    clip-path: circle(140% at 50% 50%);
+  }
+  to {
+    opacity: 0;
+    clip-path: circle(0% at 50% 50%);
+  }
+}
+
+.gate-out {
+  animation: gate-out 0.85s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+/* Content arriving behind the gate: a wide-to-normal type squeeze plus a lift,
+   so the page reads as settling into focus rather than fading in. */
+@keyframes boot {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(26px);
+    filter: blur(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
+}
+
+.animate-boot {
+  animation: boot 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   Working motion
+   -------------------------------------------------------------------------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-rise {
   animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Vertically flowing columns of cards for the landing hero. */
-@keyframes flow-up {
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-enter {
+  animation: enter 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger > * {
+  animation: enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-step, 45ms) * min(var(--i, 0), 8));
+}
+
+/* The dashboard fan dealing in. */
+@keyframes deal {
   from {
-    transform: translateY(0);
+    opacity: 0;
+    transform: translateY(34px) scale(0.9);
+    filter: blur(6px);
   }
   to {
-    transform: translateY(-50%);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
   }
 }
 
-@keyframes flow-down {
+.animate-deal {
+  animation: deal 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The status dot on live readouts. A pulse, not a blink. */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 hsl(172 100% 55% / 0.5); }
+  70% { opacity: 0.7; box-shadow: 0 0 0 6px hsl(172 100% 55% / 0); }
+}
+
+.pulse-dot {
+  animation: pulse-dot 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   The fan: overlapping cards raked around a shared pivot.
+   -------------------------------------------------------------------------- */
+
+.fan {
+  perspective: 1200px;
+}
+
+.fan-slot {
+  transform: rotate(var(--angle)) translateY(var(--lift));
+  transform-origin: bottom center;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.28s ease;
+}
+
+.fan-slot:hover,
+.fan-slot:focus-within {
+  transform: rotate(var(--angle)) translateY(calc(var(--lift) - 16px)) scale(1.045);
+  filter: drop-shadow(0 14px 26px hsl(172 100% 45% / 0.28));
+  z-index: 10;
+}
+
+
+/* --------------------------------------------------------------------------
+   The descent
+
+   A fixed canvas behind everything and five bands of copy scrolling over it.
+   The stage never scrolls and never takes pointer events: it is water, and the
+   page is what floats on it.
+   -------------------------------------------------------------------------- */
+
+.dv-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 1rem 1rem 0;
+}
+
+.dv-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  pointer-events: none;
+}
+
+.dv-poster,
+.dv-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The poster is painted first and the canvas comes up over it. Nothing waits
+   on WebGL to read the page. */
+.dv-canvas {
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dv-canvas[data-visible='true'] {
+  opacity: 1;
+}
+
+/* Band three's drifting prices, positioned from the scene and nothing else. */
+.dv-prices {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dv-price {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+  opacity: 0;
+  transition: opacity 300ms linear;
+  will-change: transform;
+}
+
+.dv-price[data-on='true'] {
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   The instrument
+   -------------------------------------------------------------------------- */
+
+.dv-rail {
+  position: fixed;
+  top: 50%;
+  left: 1.75rem;
+  z-index: 40;
+  display: flex;
+  gap: 0.9rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.dv-rail-track {
+  position: relative;
+  width: 1px;
+  height: 11rem;
+  background: var(--color-border-input);
+}
+
+.dv-rail-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  transform: scaleY(0);
+  background: var(--color-accent);
+}
+
+.dv-rail-readout {
+  display: flex;
+  width: 7.25rem;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dv-rail-depth {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-rail-unit {
+  margin-left: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--color-ink-faint);
+}
+
+.dv-rail-band {
+  margin-top: 0.85rem;
+  color: var(--color-accent);
+}
+
+.dv-rail-cap {
+  margin-top: 1.15rem;
+}
+
+.dv-rail-value {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   The bands
+   -------------------------------------------------------------------------- */
+
+.dv-dive {
+  position: relative;
+  z-index: 10;
+}
+
+.dv-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 6rem 1.5rem 3rem 12rem;
+}
+
+.dv-band-left {
+  justify-content: flex-start;
+}
+
+.dv-band-right {
+  justify-content: flex-end;
+}
+
+.dv-band-center {
+  justify-content: center;
+  text-align: center;
+}
+
+/* The floor is the end of the dive, so it holds while the camera settles. */
+.dv-band-floor {
+  min-height: 150vh;
+  min-height: 150svh;
+  align-items: center;
+}
+
+.dv-band-floor .dv-copy {
+  position: relative;
+  isolation: isolate;
+}
+
+.dv-band-floor .dv-copy::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -3.5rem;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at center,
+    var(--color-bg) 30%,
+    color-mix(in oklab, var(--color-bg) 72%, transparent) 62%,
+    transparent 84%
+  );
+}
+
+.dv-copy {
+  max-width: 33rem;
+}
+
+.dv-display {
+  font-size: clamp(2.1rem, 6.4vw, 4.75rem);
+  line-height: 0.9;
+  font-weight: 900;
+  color: var(--color-ink);
+  /* The ground pulled back up behind the words, so copy stays legible over
+     whatever the water is doing at this depth. */
+  text-shadow: 0 2px 40px var(--color-bg), 0 2px 12px var(--color-bg);
+}
+
+.dv-h2 {
+  font-size: clamp(1.75rem, 4.4vw, 3.15rem);
+  line-height: 0.94;
+  font-weight: 900;
+  color: var(--color-ink);
+  text-shadow: 0 2px 40px var(--color-bg), 0 2px 12px var(--color-bg);
+}
+
+.dv-lede {
+  margin-top: 1.35rem;
+  max-width: 30rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-ink-secondary);
+  text-shadow: 0 1px 24px var(--color-bg);
+}
+
+.dv-band-center .dv-lede {
+  margin-inline: auto;
+}
+
+.dv-total {
+  margin: 0.6rem 0 1.5rem;
+  font-family: var(--font-mono);
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
+  line-height: 1;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.dv-floor-head {
+  font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+}
+
+.dv-actions {
+  margin-top: 2.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dv-band-center .dv-actions {
+  justify-content: center;
+}
+
+.dv-cta,
+.dv-cta-ghost {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.95rem 1.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 200ms, border-color 200ms, color 200ms;
+}
+
+.dv-cta {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-accent);
+}
+
+.dv-cta:hover {
+  background: var(--color-accent-hover);
+}
+
+.dv-cta-ghost {
+  border: 1px solid var(--color-border-input);
+  color: var(--color-ink);
+}
+
+.dv-cta-ghost:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.dv-cta:active,
+.dv-cta-ghost:active {
+  transform: scale(0.98);
+}
+
+/* Past the dive the page is opaque again, which is also what hides the fixed
+   canvas still sitting behind it. */
+.dv-ground {
+  position: relative;
+  z-index: 20;
+  background: var(--color-bg);
+}
+
+/* --------------------------------------------------------------------------
+   A phone dives too, with less room to do it in
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  /* The instrument collapses to one line under the nav rather than eating a
+     third of a narrow screen. */
+  .dv-rail {
+    top: 4.75rem;
+    left: 1rem;
+    right: 1rem;
+    transform: none;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .dv-rail-track {
+    display: none;
+  }
+
+  .dv-rail-readout {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .dv-rail-readout .label {
+    display: none;
+  }
+
+  .dv-rail-depth {
+    margin-top: 0;
+    font-size: 0.9rem;
+  }
+
+  .dv-rail-band,
+  .dv-rail-cap {
+    margin-top: 0;
+  }
+
+  .dv-rail-value {
+    margin-top: 0;
+    font-size: 0.9rem;
+    color: var(--color-accent);
+  }
+
+  .dv-band {
+    justify-content: center;
+    padding: 8.5rem 1.5rem 3rem;
+    text-align: center;
+  }
+
+  /* A phone has no side of the frame to put copy on, so the water is pulled
+     back behind the words instead. Soft enough that the dive still shows
+     through, opaque enough that nothing has to be read off a card. */
+  .dv-copy {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .dv-copy::before {
+    content: '';
+    position: absolute;
+    inset: -2.5rem -1.75rem;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse at center,
+      var(--color-bg) 38%,
+      color-mix(in oklab, var(--color-bg) 70%, transparent) 66%,
+      transparent 82%
+    );
+  }
+
+  .dv-copy {
+    max-width: 32rem;
+  }
+
+  .dv-lede {
+    margin-inline: auto;
+  }
+
+  .dv-actions {
+    justify-content: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The opening hand
+   -------------------------------------------------------------------------- */
+
+/* Below md the fan is a scroll-snapped row and the cards stay upright. The arc
+   only exists where there is room to swing it. */
+@media (min-width: 768px) {
+  .fan-arc {
+    transform-origin: center;
+    animation: fan-sway 7s ease-in-out infinite alternate;
+  }
+
+  .fan-card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: -4.5rem;
+    /* Pivoting well below the cards is what makes a hand of cards read as a
+       hand rather than as a row of tilted rectangles. */
+    transform-origin: 50% 26rem;
+    transform: rotate(var(--angle));
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Cards overlap the way a real hand does, so the one being considered has
+     to come forward or the visitor is reaching past it. */
+  .fan-card:not(:disabled):hover,
+  .fan-card:not(:disabled):focus-visible {
+    z-index: 10;
+    transform: rotate(var(--angle)) translateY(-1.75rem);
+  }
+}
+
+@keyframes fan-sway {
+  from { transform: rotate(-1.1deg); }
+  to { transform: rotate(1.1deg); }
+}
+
+/* The card on the stand turns over, so it needs two faces and real depth. */
+.stand-card {
+  position: relative;
+  aspect-ratio: 2.5 / 3.5;
+  transform-style: preserve-3d;
+}
+
+.stand-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.stand-back {
+  transform: rotateY(180deg);
+}
+
+/* The sweep that crosses the card as it lands, in the accent rather than in a
+   rainbow: one accent on the page, including on the foil. */
+.foil-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    104deg,
+    transparent 38%,
+    hsl(0 0% 100% / 0.5) 47%,
+    var(--color-accent) 50%,
+    hsl(0 0% 100% / 0.5) 53%,
+    transparent 62%
+  );
+  mix-blend-mode: overlay;
+}
+
+/* --------------------------------------------------------------------------
+   The code, assembling
+   -------------------------------------------------------------------------- */
+
+@keyframes qr-assemble {
   from {
-    transform: translateY(-50%);
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.15);
   }
   to {
-    transform: translateY(0);
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
   }
 }
 
-.flow-up {
-  animation: flow-up 44s linear infinite;
+.qr-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qr-assemble 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d);
 }
 
-.flow-down {
-  animation: flow-down 44s linear infinite;
-}
+/* --------------------------------------------------------------------------
+   Reduced motion: the page still arrives, it just stops moving.
+   -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-up,
-  .flow-down,
-  .animate-rise {
+  .film::before { animation: none; }
+
+  .pulse-dot,
+  .animate-rise,
+  .animate-boot,
+  .fan-arc,
+  .animate-deal,
+  .animate-enter,
+  .gate-out,
+  .stagger > * {
     animation: none;
+  }
+
+  /* The code is present, it simply does not fly into place. */
+  .qr-tile {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .fan-card,
+  .fan-card:not(:disabled):hover,
+  .fan-card:not(:disabled):focus-visible {
+    transition: none;
+    transform: rotate(var(--angle));
+  }
+
+  .fan-slot,
+  .fan-slot:hover,
+  .fan-slot:focus-within {
+    transition: none;
+    transform: rotate(var(--angle)) translateY(var(--lift));
   }
 }

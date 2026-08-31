@@ -103,6 +103,15 @@ class FolderDetail(FolderSummary):
     owner_username: str = ""
 
 
+class TopCardOut(FolderCardOut):
+    """A card from the user's collection, with the binder it lives in. Powers the
+    dashboard hero, which leads with the most valuable cards the user owns."""
+
+    folder_id: int
+    folder_name: str = ""
+    line_value: float = 0.0  # market_price * quantity
+
+
 # ---- Rip or Skip: pack sets & pulls ----
 class PackSetCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
@@ -197,3 +206,26 @@ class WishlistOut(BaseModel):
     created_at: datetime
     # Positive => current price is above target ("X% over"); negative => below.
     pct_from_target: float = 0.0
+
+
+class BinderSlice(BaseModel):
+    id: int
+    name: str
+    value: float
+    cards: int
+
+
+class RaritySlice(BaseModel):
+    rarity: str
+    value: float
+    cards: int
+
+
+class Composition(BaseModel):
+    """How a vault's value is split up, for the dashboard's composition bars."""
+
+    total_value: float
+    total_cards: int
+    top_share: float
+    by_binder: list[BinderSlice]
+    by_rarity: list[RaritySlice]

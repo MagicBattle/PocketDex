@@ -10,6 +10,7 @@ import {
   PageHeader,
   Spinner,
 } from '../components/ui'
+import { paths } from '../components/Mark'
 
 export default function Watchlist() {
   const [items, setItems] = useState(null)
@@ -47,7 +48,7 @@ export default function Watchlist() {
       {items.length === 0 ? (
         <EmptyState
           title="Your watchlist is empty"
-          icon="♥"
+          icon={paths.watchlist}
           action={<Button as={Link} to="/search">Find cards to watch</Button>}
         >
           Add cards from Find Cards, set a target price, and track the gap to your

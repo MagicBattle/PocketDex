@@ -1,4 +1,7 @@
-// Small shared UI primitives styled with the PokeVault theme tokens.
+// Shared primitives. Everything here speaks the terminal language: square
+// corners, monospace chrome, hairline structure, one accent.
+
+import { Icon, paths } from './Mark'
 
 export function Button({
   as: Tag = 'button',
@@ -7,13 +10,14 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[background-color,box-shadow,transform,color] duration-150 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0'
+    "inline-flex items-center justify-center gap-2 rounded-sm font-mono text-[11px] font-semibold tracking-[0.14em] uppercase transition-[background-color,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-45"
   const sizes = 'px-5 py-2.5'
   const variants = {
-    primary: 'bg-accent text-accent-ink shadow-accent hover:bg-accent-hover',
+    primary:
+      'bg-accent text-accent-ink shadow-accent hover:bg-accent-hover disabled:shadow-none',
     secondary:
-      'border border-border-input bg-surface text-ink hover:border-ink-faint hover:bg-surface-hover',
-    ghost: 'text-ink-secondary hover:text-ink hover:bg-surface-hover',
+      'border border-border-input text-ink hover:border-accent hover:text-accent',
+    ghost: 'text-ink-muted hover:text-ink hover:bg-surface-hover',
     danger:
       'border border-border-input text-negative hover:border-negative hover:bg-surface-hover',
   }
@@ -25,7 +29,7 @@ export function Button({
 export function Input({ className = '', ...props }) {
   return (
     <input
-      className={`w-full rounded-lg border border-border-input bg-surface px-4 py-2.5 text-ink placeholder:text-ink-faint outline-none focus:border-accent ${className}`}
+      className={`w-full rounded-sm border border-border-input bg-surface px-3.5 py-2.5 text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent ${className}`}
       {...props}
     />
   )
@@ -34,9 +38,7 @@ export function Input({ className = '', ...props }) {
 export function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-ink-secondary">
-        {label}
-      </span>
+      <span className="label mb-2 block">{label}</span>
       {children}
     </label>
   )
@@ -45,7 +47,7 @@ export function Field({ label, children }) {
 export function Spinner({ className = '' }) {
   return (
     <span
-      className={`inline-block h-5 w-5 animate-spin rounded-full border-2 border-ink-faint border-t-accent ${className}`}
+      className={`inline-block h-5 w-5 animate-spin rounded-full border border-border-input border-t-accent ${className}`}
       role="status"
       aria-label="Loading"
     />
@@ -55,18 +57,18 @@ export function Spinner({ className = '' }) {
 export function Card({ className = '', ...props }) {
   return (
     <div
-      className={`rounded-xl border border-border-card bg-surface shadow-card ${className}`}
+      className={`rounded-md border border-border-card bg-surface shadow-card ${className}`}
       {...props}
     />
   )
 }
 
-export function EmptyState({ icon = '✦', title, children, action }) {
+export function EmptyState({ icon = paths.empty, title, children, action }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-input bg-surface/50 px-6 py-16 text-center">
-      <div className="mb-3 text-3xl">{icon}</div>
-      <h3 className="mb-1 text-lg font-semibold text-ink">{title}</h3>
-      {children && <p className="mb-5 max-w-sm text-sm text-ink-muted">{children}</p>}
+    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border-input px-6 py-16 text-center">
+      <Icon d={icon} className="mb-4 h-7 w-7 text-ink-faint" />
+      <h3 className="mb-1.5 font-display text-lg font-bold text-ink">{title}</h3>
+      {children && <p className="mb-6 max-w-sm text-sm text-ink-muted">{children}</p>}
       {action}
     </div>
   )
@@ -74,10 +76,10 @@ export function EmptyState({ icon = '✦', title, children, action }) {
 
 export function PageHeader({ title, subtitle, action }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-ink-muted">{subtitle}</p>}
+    <div className="mb-8 flex items-end justify-between gap-4 border-b border-border pb-4">
+      <div className="min-w-0">
+        <h1 className="font-display text-2xl font-extrabold text-ink">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-sm text-ink-muted">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -89,15 +91,17 @@ export function Modal({ open, onClose, title, children, size = 'md' }) {
   const width = size === 'lg' ? 'max-w-2xl' : 'max-w-md'
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className={`max-h-[90vh] w-full ${width} overflow-y-auto rounded-2xl border border-border-card bg-surface-elevated p-6 shadow-pop`}
+        className={`max-h-[90vh] w-full ${width} overflow-y-auto rounded-md border border-border-card bg-surface-elevated p-6 shadow-pop`}
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
-          <h2 className="mb-4 text-lg font-bold text-ink">{title}</h2>
+          <h2 className="mb-5 border-b border-border pb-3 font-display text-lg font-bold text-ink">
+            {title}
+          </h2>
         )}
         {children}
       </div>
