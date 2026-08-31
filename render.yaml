@@ -16,6 +16,12 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
+      # Pin the interpreter. Render otherwise picks its own current default,
+      # which drifts, and these requirements are pinned to versions that were
+      # current for 3.11. Matching the version this is developed and tested on
+      # is the whole point.
+      - key: PYTHON_VERSION
+        value: "3.11.9"
       # Wired straight from the database above, so there is nothing to paste.
       # Render hands out a postgres:// URL and app/database.py rewrites it to
       # the postgresql:// scheme SQLAlchemy wants.
