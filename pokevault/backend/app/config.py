@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Local dev defaults to SQLite so the app runs with zero setup.
-    # In production (Render) set DATABASE_URL to the Postgres connection string.
+    # In production set DATABASE_URL to the Postgres connection string.
     database_url: str = "sqlite:///./pokevault.db"
 
     # Auth

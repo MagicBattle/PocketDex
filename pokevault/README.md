@@ -24,7 +24,7 @@ track pack-opening ROI, and watch cards against a target price.
 | Backend   | Python, FastAPI, SQLAlchemy 2.0, PyJWT, bcrypt, httpx |
 | Database  | SQLite (local) / PostgreSQL (production) |
 | External  | [PokéWallet API](https://www.pokewallet.io) |
-| Deploy    | Vercel (frontend) + Render (backend + Postgres) |
+| Deploy    | Vercel (two projects: frontend and backend) + Neon Postgres |
 
 ## Repo layout
 ```
@@ -61,8 +61,16 @@ Open http://localhost:5173, sign up, and start building your vault.
 > It provides card data plus real TCGplayer/Cardmarket prices, including new sets.
 
 ## Deployment
-- **Frontend → Vercel:** import the repo, root = `pokevault`, framework = Vite. Set
-  `VITE_API_URL` to your Render backend URL. `vercel.json` handles SPA routing.
-- **Backend → Render:** see [backend/README.md](backend/README.md) for build/start
-  commands and env vars (`DATABASE_URL`, `JWT_SECRET`, `POKETCG_API_KEY`,
-  `CORS_ORIGINS`).
+Two Vercel projects from this one repo, told apart by their root directory.
+
+- **Frontend:** root = `pokevault`, framework = Vite. Set `VITE_API_URL` to the
+  backend project's URL. Vite inlines it at build time, so changing it needs a
+  redeploy, not just an env var edit. `vercel.json` handles SPA routing.
+- **Backend:** root = `pokevault/backend`, framework = FastAPI. Vercel finds the
+  app at `app/main.py` on its own, so there is no config file for it. Env vars:
+  `DATABASE_URL` (injected by the Neon integration), `JWT_SECRET`,
+  `POKEWALLET_API_KEY`, `CORS_ORIGINS` (the frontend's URL, exact, no trailing
+  slash), and `DEMO_MODE` if you want login skipped.
+
+Attach the Neon database to the **backend** project only. The frontend never
+touches a database.

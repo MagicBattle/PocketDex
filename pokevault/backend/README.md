@@ -36,8 +36,17 @@ Interactive API docs: http://localhost:8000/docs
 | Rip/Skip | `GET/POST /api/packs`, `GET /api/packs/stats`, `GET/PATCH/DELETE /api/packs/{id}`, `POST /api/packs/{id}/pulls`, `PATCH/DELETE /api/packs/{id}/pulls/{pullId}` |
 | Wishlist | `GET/POST /api/wishlist`, `PATCH/DELETE /api/wishlist/{id}`, `POST /api/wishlist/{id}/refresh` |
 
-## Deploy (Render)
-- **Build command:** `pip install -r requirements.txt`
-- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Env vars:** `DATABASE_URL` (Supabase/Postgres), `JWT_SECRET`, `POKEWALLET_API_KEY`,
-  `CORS_ORIGINS` (your Vercel URL).
+## Deploy (Vercel)
+Vercel's Python runtime looks for a `FastAPI` instance named `app` at
+`app/main.py`, which is where it already is, so there is nothing to configure
+beyond pointing a project's root directory at `pokevault/backend`.
+
+- **Env vars:** `DATABASE_URL` (the Neon integration injects it, use the pooled
+  one), `JWT_SECRET`, `POKEWALLET_API_KEY`, `CORS_ORIGINS` (the frontend's URL,
+  exact, no trailing slash), `DEMO_MODE` to skip login.
+- **`.python-version` pins 3.12 and is load bearing.** Left to itself Vercel
+  picks a newer interpreter, and `pydantic-core` has no wheel past 3.13, so pip
+  falls back to building it from Rust and the build fails.
+- Serverless notes: tables are created in a lifespan handler rather than at
+  import, and the engine drops its connection pool when `VERCEL` is set so the
+  managed pooler does that job.

@@ -6,7 +6,8 @@ from sqlalchemy.pool import NullPool
 
 from .config import settings
 
-# Normalize the classic Heroku/Render "postgres://" scheme to what SQLAlchemy expects.
+# Some hosts hand out the older "postgres://" scheme. SQLAlchemy wants the
+# other spelling, so normalise it rather than depending on who is hosting.
 db_url = settings.database_url
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
