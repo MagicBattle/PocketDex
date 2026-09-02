@@ -22,39 +22,98 @@ export const MAX_DEPTH = 260
  */
 export const WORLD_TRAVEL = 40
 
-/* Every card image used in the dive, in atlas order. Nine tiles, one texture.
-   Names and rarities are the real ones, checked against the PokeTCG API. */
+/* 64 real Base Set cards, every one used exactly once in the dive. Names and
+   rarities come straight from the PokeTCG API, and the rarity is why each card
+   sits where it does: commons drift in the shallows, holos live deep, and the
+   card alone in the abyss is the one everybody wants. */
 export const CARDS = [
-  { id: 'base1-4', name: 'Charizard', set: 'Base Set', rarity: 'Rare Holo', price: 412.0 },
-  { id: 'base1-46', name: 'Charmander', set: 'Base Set', rarity: 'Common', price: 5.4 },
-  { id: 'base1-63', name: 'Squirtle', set: 'Base Set', rarity: 'Common', price: 4.85 },
-  { id: 'base1-56', name: 'Onix', set: 'Base Set', rarity: 'Common', price: 3.2 },
-  { id: 'base1-58', name: 'Pikachu', set: 'Base Set', rarity: 'Common', price: 24.8 },
-  { id: 'base1-2', name: 'Blastoise', set: 'Base Set', rarity: 'Rare Holo', price: 189.5 },
-  { id: 'base4-4', name: 'Charizard', set: 'Base Set 2', rarity: 'Rare Holo', price: 118.0 },
-  { id: 'sv3pt5-199', name: 'Charizard ex', set: '151', rarity: 'Special Illustration', price: 328.9 },
-  { id: 'sm115-68', name: 'Jessie and James', set: 'Hidden Fates', rarity: 'Rare Ultra', price: 34.6 },
+  { id: 'base1-2', name: "Blastoise", rarity: 'Rare Holo' },
+  { id: 'base1-43', name: "Abra", rarity: 'Common' },
+  { id: 'base1-44', name: "Bulbasaur", rarity: 'Common' },
+  { id: 'base1-45', name: "Caterpie", rarity: 'Common' },
+  { id: 'base1-46', name: "Charmander", rarity: 'Common' },
+  { id: 'base1-47', name: "Diglett", rarity: 'Common' },
+  { id: 'base1-48', name: "Doduo", rarity: 'Common' },
+  { id: 'base1-49', name: "Drowzee", rarity: 'Common' },
+  { id: 'base1-50', name: "Gastly", rarity: 'Common' },
+  { id: 'base1-51', name: "Koffing", rarity: 'Common' },
+  { id: 'base1-52', name: "Machop", rarity: 'Common' },
+  { id: 'base1-53', name: "Magnemite", rarity: 'Common' },
+  { id: 'base1-54', name: "Metapod", rarity: 'Common' },
+  { id: 'base1-55', name: "Nidoran \u2642", rarity: 'Common' },
+  { id: 'base1-56', name: "Onix", rarity: 'Common' },
+  { id: 'base1-57', name: "Pidgey", rarity: 'Common' },
+  { id: 'base1-58', name: "Pikachu", rarity: 'Common' },
+  { id: 'base1-59', name: "Poliwag", rarity: 'Common' },
+  { id: 'base1-60', name: "Ponyta", rarity: 'Common' },
+  { id: 'base1-61', name: "Rattata", rarity: 'Common' },
+  { id: 'base1-62', name: "Sandshrew", rarity: 'Common' },
+  { id: 'base1-63', name: "Squirtle", rarity: 'Common' },
+  { id: 'base1-64', name: "Starmie", rarity: 'Common' },
+  { id: 'base1-65', name: "Staryu", rarity: 'Common' },
+  { id: 'base1-66', name: "Tangela", rarity: 'Common' },
+  { id: 'base1-67', name: "Voltorb", rarity: 'Common' },
+  { id: 'base1-68', name: "Vulpix", rarity: 'Common' },
+  { id: 'base1-1', name: "Alakazam", rarity: 'Rare Holo' },
+  { id: 'base1-3', name: "Chansey", rarity: 'Rare Holo' },
+  { id: 'base1-5', name: "Clefairy", rarity: 'Rare Holo' },
+  { id: 'base1-6', name: "Gyarados", rarity: 'Rare Holo' },
+  { id: 'base1-7', name: "Hitmonchan", rarity: 'Rare Holo' },
+  { id: 'base1-8', name: "Machamp", rarity: 'Rare Holo' },
+  { id: 'base1-9', name: "Magneton", rarity: 'Rare Holo' },
+  { id: 'base1-10', name: "Mewtwo", rarity: 'Rare Holo' },
+  { id: 'base1-11', name: "Nidoking", rarity: 'Rare Holo' },
+  { id: 'base1-12', name: "Ninetales", rarity: 'Rare Holo' },
+  { id: 'base1-13', name: "Poliwrath", rarity: 'Rare Holo' },
+  { id: 'base1-14', name: "Raichu", rarity: 'Rare Holo' },
+  { id: 'base1-4', name: "Charizard", rarity: 'Rare Holo' },
+  { id: 'base1-23', name: "Arcanine", rarity: 'Uncommon' },
+  { id: 'base1-24', name: "Charmeleon", rarity: 'Uncommon' },
+  { id: 'base1-25', name: "Dewgong", rarity: 'Uncommon' },
+  { id: 'base1-26', name: "Dratini", rarity: 'Uncommon' },
+  { id: 'base1-27', name: "Farfetch'd", rarity: 'Uncommon' },
+  { id: 'base1-28', name: "Growlithe", rarity: 'Uncommon' },
+  { id: 'base1-29', name: "Haunter", rarity: 'Uncommon' },
+  { id: 'base1-30', name: "Ivysaur", rarity: 'Uncommon' },
+  { id: 'base1-31', name: "Jynx", rarity: 'Uncommon' },
+  { id: 'base1-32', name: "Kadabra", rarity: 'Uncommon' },
+  { id: 'base1-33', name: "Kakuna", rarity: 'Uncommon' },
+  { id: 'base1-34', name: "Machoke", rarity: 'Uncommon' },
+  { id: 'base1-35', name: "Magikarp", rarity: 'Uncommon' },
+  { id: 'base1-36', name: "Magmar", rarity: 'Uncommon' },
+  { id: 'base1-37', name: "Nidorino", rarity: 'Uncommon' },
+  { id: 'base1-38', name: "Poliwhirl", rarity: 'Uncommon' },
+  { id: 'base1-17', name: "Beedrill", rarity: 'Rare' },
+  { id: 'base1-18', name: "Dragonair", rarity: 'Rare' },
+  { id: 'base1-19', name: "Dugtrio", rarity: 'Rare' },
+  { id: 'base1-20', name: "Electabuzz", rarity: 'Rare' },
+  { id: 'base1-21', name: "Electrode", rarity: 'Rare' },
+  { id: 'base1-22', name: "Pidgeotto", rarity: 'Rare' },
+  { id: 'base1-70', name: "Clefairy Doll", rarity: 'Rare' },
+  { id: 'base1-71', name: "Computer Search", rarity: 'Rare' },
 ]
 
+/* Which slice of CARDS belongs to which band. Contiguous and non overlapping,
+   which is what guarantees no card is ever drawn twice. */
+export const BAND_RANGE = {
+  surface: [0, 1],
+  shallows: [1, 27],
+  holo: [27, 39],
+  abyss: [39, 40],
+  floor: [40, 64],
+}
+
+/* The atlas is one 8 by 8 texture, so 64 tiles and 64 cards. */
+export const ATLAS_COLS = 8
+export const ATLAS_ROWS = 8
+
 /* The texture is uploaded to the GPU and read back per pixel, so it is fetched
-   with CORS. The plain <img> tags further down the page are not, and one URL
-   requested both ways collides on a single cache entry, so the texture keeps
-   its own. */
+   with CORS. The plain <img> tags elsewhere are not, and one URL requested both
+   ways collides on a single cache entry, so the texture keeps its own. */
 export const ATLAS_URLS = CARDS.map((c) => {
   const cut = c.id.lastIndexOf('-')
   return `https://images.pokemontcg.io/${c.id.slice(0, cut)}/${c.id.slice(cut + 1)}.png?tex=1`
 })
-
-/* Which tiles belong to which band. Band two is dimmed and desaturated in the
-   shader on top of being genuinely cheap cards, so the shallows read as the
-   shallows. */
-export const BAND_TILES = {
-  surface: [0],
-  shallows: [1, 2, 3, 4],
-  holo: [5, 6, 7],
-  abyss: [8],
-  floor: [0, 1, 2, 3, 4, 5, 6, 7, 8],
-}
 
 /**
  * The five bands, in scroll order.
@@ -144,23 +203,39 @@ export const FLOOR_DROP = -1.6
  * @param budget total instances allowed, which is the only thing that changes
  *               between a desktop and a phone
  */
-export function buildPopulation(budget = 120) {
-  const scale = clamp(budget / 120, 0, 1)
-  const counts = {
-    shallows: Math.max(8, Math.round(56 * scale)),
-    holo: Math.max(4, Math.round(16 * scale)),
-    floor: Math.max(9, Math.round(46 * scale)),
-  }
+/**
+ * Takes a band's slice of the card list, trimmed to the budget.
+ *
+ * Slices never overlap, so a tile that appears in one band cannot appear in
+ * another, and taking a prefix keeps that true on a smaller budget. This is the
+ * whole mechanism behind no card ever being drawn twice.
+ */
+function bandTiles(band, scale) {
+  const [from, to] = BAND_RANGE[band]
+  const n = Math.max(1, Math.round((to - from) * scale))
+  return Array.from({ length: n }, (_, i) => from + i)
+}
 
-  // Each band owns the slice of world travel its scroll range maps to.
+/**
+ * Where every card in the dive sits.
+ *
+ * Built once on the CPU and uploaded as instance attributes. The shader adds
+ * drift and spin on top, so nothing here is recomputed while scrolling.
+ *
+ * @param budget total instances allowed, which is the only thing that changes
+ *               between a desktop and a phone
+ */
+export function buildPopulation(budget = 64) {
+  const scale = clamp(budget / 64, 0.25, 1)
   const yAt = (p) => -p * WORLD_TRAVEL
   const out = []
 
-  // Band one. One card, hanging just under the viewer, face up and lit. It sits
-  // barely below the lens axis so it is on screen for the whole surface band.
+  // Band one. One card hanging just under the viewer, barely below the lens
+  // axis so it is on screen for the whole surface band.
+  const surface = bandTiles('surface', 1)[0]
   out.push({
-    tile: BAND_TILES.surface[0],
-    pos: [0.15, yAt(0.032), -4.2],
+    tile: surface,
+    pos: [0.15, yAt(0.055), -4.2],
     rot: [0, 0, 0.07],
     scale: 1.75,
     foil: 1,
@@ -169,15 +244,16 @@ export function buildPopulation(budget = 120) {
     spin: 0,
     seed: 0.13,
     band: 'surface',
-    card: 0,
+    card: surface,
   })
 
-  // Band two. Loose schools of commons, dim and a little desaturated.
-  for (let i = 0; i < counts.shallows; i++) {
+  // Band two. Loose schools of commons, dim and a little desaturated. These are
+  // genuinely the set's commons, so the shallows are cheap by fact, not styling.
+  const shallows = bandTiles('shallows', scale)
+  shallows.forEach((tile, i) => {
     const s = hash01(i * 2.7)
-    const school = Math.floor(i / 7)
-    const tile = BAND_TILES.shallows[i % BAND_TILES.shallows.length]
-    const t = i / Math.max(1, counts.shallows - 1)
+    const school = Math.floor(i / 6)
+    const t = i / Math.max(1, shallows.length - 1)
     out.push({
       tile,
       pos: [
@@ -195,13 +271,13 @@ export function buildPopulation(budget = 120) {
       band: 'shallows',
       card: tile,
     })
-  }
+  })
 
-  // Band three. Fewer, bigger, foil alive, each one worth stopping for.
-  for (let i = 0; i < counts.holo; i++) {
+  // Band three. The set's holos, bigger, foil alive, each worth stopping for.
+  const holo = bandTiles('holo', scale)
+  holo.forEach((tile, i) => {
     const s = hash01(100 + i * 3.9)
-    const tile = BAND_TILES.holo[i % BAND_TILES.holo.length]
-    const t = i / Math.max(1, counts.holo - 1)
+    const t = i / Math.max(1, holo.length - 1)
     out.push({
       tile,
       pos: [
@@ -219,12 +295,13 @@ export function buildPopulation(budget = 120) {
       band: 'holo',
       card: tile,
     })
-  }
+  })
 
-  // Band four. One secret rare, turning, the only light down here.
+  // Band four. The one card everybody wants, turning, alone in the dark.
+  const abyss = bandTiles('abyss', 1)[0]
   out.push({
-    tile: BAND_TILES.abyss[0],
-    pos: [0, yAt(0.745), -6],
+    tile: abyss,
+    pos: [0, yAt(0.7), -6],
     rot: [0, 0, 0],
     scale: 3.1,
     foil: 1,
@@ -233,37 +310,36 @@ export function buildPopulation(budget = 120) {
     spin: 1,
     seed: 0.61,
     band: 'abyss',
-    card: BAND_TILES.abyss[0],
+    card: abyss,
   })
 
-  // Band five. The floor: everything dived past, laid out flat and lit, running
-  // away from the camera into the fog.
-  const cols = Math.max(3, Math.round(Math.sqrt(counts.floor * 1.8)))
+  // Band five. The floor: laid out flat and lit, running away into the fog.
+  const floor = bandTiles('floor', scale)
+  const cols = Math.max(3, Math.round(Math.sqrt(floor.length * 1.8)))
   const floorY = yAt(1) + FLOOR_DROP
-  for (let i = 0; i < counts.floor; i++) {
+  floor.forEach((tile, i) => {
     const col = i % cols
     const row = Math.floor(i / cols)
-    const tile = BAND_TILES.floor[i % BAND_TILES.floor.length]
     out.push({
       tile,
-      // Laid face up on the floor plane, which is why they carry a quarter turn
-      // on x that nothing else in the dive has.
+      // Face up on the floor plane, which is why these carry a quarter turn on
+      // x that nothing else in the dive has.
       pos: [
         (col - (cols - 1) / 2) * (CARD_W + 0.3),
         floorY,
-        -4.6 - row * (CARD_H + 0.4),
+        -5.5 - row * (CARD_H + 0.45),
       ],
       rot: [-Math.PI / 2, 0, 0],
       scale: 1,
       foil: 0.55,
-      emissive: 0.52,
-      dim: 0.06,
+      emissive: 0.32,
+      dim: 0.1,
       spin: 0,
       seed: hash01(700 + i),
       band: 'floor',
       card: tile,
     })
-  }
+  })
 
   return out
 }

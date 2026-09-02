@@ -24,8 +24,10 @@ gsap.registerPlugin(ScrollTrigger)
    reaches three.
    =========================================================================== */
 
+/* One instance per card, and there are 64 cards. A phone takes a prefix of
+   each band, so it draws fewer cards but still never repeats one. */
 const MOBILE_BUDGET = 40
-const DESKTOP_BUDGET = 120
+const DESKTOP_BUDGET = 64
 
 /* Band three names its cards as they drift past. Three labels at a time, no
    more, and never on a phone where they would sit on top of the copy. */
@@ -150,7 +152,7 @@ export default function DescentCanvas({ journeyRef, progressRef, onModeChange })
               if (!handle.project(index, point)) continue
               const card = CARDS[handle.population[index].card]
               const el = nodes[used]
-              el.textContent = `${card.name} $${card.price.toFixed(2)}`
+              el.textContent = `${card.name} · ${card.rarity}`
               el.style.transform = `translate3d(${Math.round(point.x + 26)}px, ${Math.round(point.y)}px, 0)`
               el.dataset.on = 'true'
               used++

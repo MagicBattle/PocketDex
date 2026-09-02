@@ -1,5 +1,16 @@
 import * as THREE from 'three'
-import { ATLAS_URLS, CARD_H, CARD_W, FLOOR_DROP, WORLD_TRAVEL, buildPopulation, clamp01, lerp } from './dive'
+import {
+  ATLAS_COLS,
+  ATLAS_ROWS,
+  ATLAS_URLS,
+  CARD_H,
+  CARD_W,
+  FLOOR_DROP,
+  WORLD_TRAVEL,
+  buildPopulation,
+  clamp01,
+  lerp,
+} from './dive'
 
 /* ===========================================================================
    The descent.
@@ -10,10 +21,11 @@ import { ATLAS_URLS, CARD_H, CARD_W, FLOOR_DROP, WORLD_TRAVEL, buildPopulation, 
    flung scrollbar becomes a dive rather than a jump cut.
    =========================================================================== */
 
-const TILE_W = 256
-const TILE_H = 358
-const ATLAS_COLS = 3
-const ATLAS_ROWS = 3
+/* The source scans are 245 by 342, so there is nothing to gain above that. An
+   8 by 8 grid of these is a 1664 by 2328 texture, which is the price of every
+   card in the dive being a different card. */
+const TILE_W = 208
+const TILE_H = 291
 
 /**
  * Reads a CSS custom property through the browser and returns linear RGB.

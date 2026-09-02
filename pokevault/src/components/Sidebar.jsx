@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Icon, Mark, paths } from './Mark'
 
@@ -12,12 +12,16 @@ const links = [
 
 function Brand({ className = '' }) {
   return (
-    <div className={`group flex items-center gap-2.5 ${className}`}>
+    <Link
+      to="/"
+      title="Back to the landing page"
+      className={`group flex items-center gap-2.5 rounded-sm ${className}`}
+    >
       <Mark className="h-6 w-6 text-accent transition-transform duration-500 group-hover:rotate-90" />
       <span className="font-mono text-sm font-semibold tracking-[0.14em] text-ink uppercase">
         PokeVault
       </span>
-    </div>
+    </Link>
   )
 }
 
@@ -90,6 +94,12 @@ export default function Sidebar() {
             </p>
           </div>
         </div>
+        <Link
+          to="/"
+          className="block w-full rounded-sm px-2 py-2 text-left font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase transition-colors hover:text-accent"
+        >
+          Home page
+        </Link>
         <button
           onClick={signOut}
           className="w-full rounded-sm px-2 py-2 text-left font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase transition-colors hover:text-negative"
