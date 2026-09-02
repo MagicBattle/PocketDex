@@ -1,4 +1,6 @@
 import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -6,11 +8,21 @@ from .config import settings
 from .database import Base, engine
 from .routers import auth, cards, folders, packs, wishlist
 
-# Create tables on startup. For a portfolio project this is simpler than wiring
-# Alembic; swap in migrations if the schema starts changing in production.
-Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="PokeVault API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Create tables on startup. For a portfolio project this is simpler than
+    # wiring Alembic; swap in migrations if the schema starts changing.
+    #
+    # This runs on startup rather than at import so that importing the module
+    # does not open a database connection. On serverless that import happens on
+    # every cold start, and a module that talks to Postgres just by being
+    # imported is one that cannot be imported by anything else, tests included.
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="PokeVault API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
