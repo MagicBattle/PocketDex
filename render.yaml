@@ -21,7 +21,7 @@ services:
       # current for 3.11. Matching the version this is developed and tested on
       # is the whole point.
       - key: PYTHON_VERSION
-        value: "3.11.9"
+        value: "3.12"
       # Wired straight from the database above, so there is nothing to paste.
       # Render hands out a postgres:// URL and app/database.py rewrites it to
       # the postgresql:// scheme SQLAlchemy wants.
