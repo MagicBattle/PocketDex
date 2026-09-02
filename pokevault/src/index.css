@@ -348,31 +348,6 @@ a {
   opacity: 1;
 }
 
-/* Band three's drifting prices, positioned from the scene and nothing else. */
-.dv-prices {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.dv-price {
-  position: absolute;
-  top: 0;
-  left: 0;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
-  opacity: 0;
-  transition: opacity 300ms linear;
-  will-change: transform;
-}
-
-.dv-price[data-on='true'] {
-  opacity: 0.9;
-}
-
 /* --------------------------------------------------------------------------
    The instrument
    -------------------------------------------------------------------------- */

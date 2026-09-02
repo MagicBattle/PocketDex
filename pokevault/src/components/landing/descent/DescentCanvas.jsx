@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import AbyssPoster from './AbyssPoster'
-import { CARDS, clamp01 } from './dive'
+import { clamp01 } from './dive'
 import { prefersReducedMotion } from '../../../lib/useCountUp'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -29,14 +29,8 @@ gsap.registerPlugin(ScrollTrigger)
 const MOBILE_BUDGET = 40
 const DESKTOP_BUDGET = 64
 
-/* Band three names its cards as they drift past. Three labels at a time, no
-   more, and never on a phone where they would sit on top of the copy. */
-const MAX_LABELS = 3
-const LABEL_HZ = 8
-
 export default function DescentCanvas({ journeyRef, progressRef, onModeChange }) {
   const canvasRef = useRef(null)
-  const labelHostRef = useRef(null)
   const [mode, setMode] = useState(() => (prefersReducedMotion() ? 'reduced' : 'boot'))
 
   useEffect(() => {
@@ -57,7 +51,6 @@ export default function DescentCanvas({ journeyRef, progressRef, onModeChange })
     let scrollTween = null
     let resizeObserver = null
     let intersectionObserver = null
-    let labelTimer = 0
 
     const scrub = { value: 0 }
     const readProgress = () => clamp01(scrub.value)
@@ -126,40 +119,6 @@ export default function DescentCanvas({ journeyRef, progressRef, onModeChange })
         document.addEventListener('visibilitychange', onVisibility)
         sync()
 
-        // The drifting price labels. Positions come from the scene, but the
-        // DOM is only touched a few times a second: sixty writes a second to
-        // three absolutely positioned nodes is layout work for nothing.
-        if (!isMobile && labelHostRef.current) {
-          const host = labelHostRef.current
-          const nodes = Array.from({ length: MAX_LABELS }, () => {
-            const el = document.createElement('p')
-            el.className = 'dv-price'
-            el.setAttribute('aria-hidden', 'true')
-            host.appendChild(el)
-            return el
-          })
-          const point = { x: 0, y: 0 }
-          const holoIndexes = handle.population
-            .map((item, i) => ({ item, i }))
-            .filter(({ item }) => item.band === 'holo')
-            .map(({ i }) => i)
-
-          labelTimer = setInterval(() => {
-            if (!handle || document.visibilityState !== 'visible') return
-            let used = 0
-            for (const index of holoIndexes) {
-              if (used >= MAX_LABELS) break
-              if (!handle.project(index, point)) continue
-              const card = CARDS[handle.population[index].card]
-              const el = nodes[used]
-              el.textContent = `${card.name} · ${card.rarity}`
-              el.style.transform = `translate3d(${Math.round(point.x + 26)}px, ${Math.round(point.y)}px, 0)`
-              el.dataset.on = 'true'
-              used++
-            }
-            for (let k = used; k < nodes.length; k++) nodes[k].dataset.on = 'false'
-          }, 1000 / LABEL_HZ)
-        }
       })
       .catch(() => {
         if (!cancelled) setMode('poster')
@@ -167,7 +126,6 @@ export default function DescentCanvas({ journeyRef, progressRef, onModeChange })
 
     return () => {
       cancelled = true
-      clearInterval(labelTimer)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       resizeObserver?.disconnect()
       intersectionObserver?.disconnect()
@@ -176,7 +134,6 @@ export default function DescentCanvas({ journeyRef, progressRef, onModeChange })
       scrollTween?.kill()
       handle?.dispose()
       handle = null
-      if (labelHostRef.current) labelHostRef.current.replaceChildren()
     }
   }, [journeyRef, progressRef])
 
@@ -188,7 +145,6 @@ export default function DescentCanvas({ journeyRef, progressRef, onModeChange })
       {mode !== 'reduced' && (
         <canvas ref={canvasRef} className="dv-canvas" data-visible={mode === 'live' ? 'true' : 'false'} />
       )}
-      <div ref={labelHostRef} className="dv-prices" />
     </div>
   )
 }

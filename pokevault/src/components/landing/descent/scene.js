@@ -562,17 +562,6 @@ export function createDescent(canvas, opts = {}) {
       handle.texture?.dispose()
       renderer.dispose()
     },
-    /** Projects a card's world position to viewport pixels, for the DOM labels. */
-    project(index, out) {
-      const item = population[index]
-      if (!item) return false
-      pos.set(item.pos[0], item.pos[1], item.pos[2])
-      pos.project(camera)
-      if (pos.z > 1) return false
-      out.x = (pos.x * 0.5 + 0.5) * renderer.domElement.clientWidth
-      out.y = (-pos.y * 0.5 + 0.5) * renderer.domElement.clientHeight
-      return pos.x > -1.15 && pos.x < 1.15 && pos.y > -1.1 && pos.y < 1.1
-    },
     population,
   }
 
