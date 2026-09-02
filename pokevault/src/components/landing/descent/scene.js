@@ -482,7 +482,7 @@ export function createDescent(canvas, opts = {}) {
     camera.rotation.x = -0.42 * settle * settle
 
     // The abyss takes the light away and the floor gives it back.
-    const dark = 1 - 0.55 * clamp01((p - 0.58) / 0.2) * (1 - clamp01((p - 0.84) / 0.16))
+    const dark = 1 - 0.55 * clamp01((p - 0.58) / 0.2) * (1 - clamp01((p - 0.79) / 0.05))
     material.uniforms.uLight.value = dark
     glowMat.uniforms.uLight.value = dark
 
