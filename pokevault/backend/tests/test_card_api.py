@@ -77,3 +77,10 @@ def test_card_api_failure_is_a_clear_502(client, card_api, path, reply):
 
 def test_unknown_card_is_404(client, card_api):
     assert client.get("/api/cards/nope").status_code == 404
+
+
+@pytest.mark.parametrize("path", ["search?q=mew", "sets?q=base", "set/BS", "c1"])
+def test_reply_that_is_not_json_is_a_502(client, card_api, path):
+    # like an html "down for maintenance" page sent with a 200
+    card_api.reply = httpx.Response(200, text="<h1>back soon</h1>")
+    assert client.get(f"/api/cards/{path}").status_code == 502

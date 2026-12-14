@@ -67,6 +67,16 @@ async def _get(
     raise last_exc if last_exc else httpx.HTTPError("request failed")
 
 
+def _json(resp: httpx.Response) -> dict:
+    """The body of a good reply. A reply that isn't JSON (like an html error page)
+    is raised as an httpx error, so routes treat it like any other API failure."""
+    resp.raise_for_status()
+    try:
+        return resp.json()
+    except ValueError:
+        raise httpx.DecodingError("reply was not JSON", request=resp.request)
+
+
 def _image_url(raw: dict) -> str:
     """PokéWallet exposes no image URLs; derive one from the TCGplayer product id."""
     url = (raw.get("tcgplayer") or {}).get("url") or ""
@@ -135,8 +145,7 @@ async def search_cards(query: str, page: int = 1, page_size: int = 24) -> list[d
         return cached  # type: ignore[return-value]
 
     resp = await _get("/search", {"q": query, "page": page, "limit": page_size})
-    resp.raise_for_status()
-    cards = [_normalize(c) for c in resp.json().get("results", [])]
+    cards = [_normalize(c) for c in _json(resp).get("results", [])]
     _cache_set(cache_key, cards, _TTL_SEARCH)
     return cards
 
@@ -152,8 +161,7 @@ async def get_card(card_id: str) -> dict | None:
     resp = await _get(f"/cards/{card_id}", timeout=6)
     if resp.status_code == 404:
         return None
-    resp.raise_for_status()
-    data = resp.json()
+    data = _json(resp)
     if not data or not data.get("id"):
         return None
     card = _normalize(data)
@@ -166,8 +174,7 @@ async def _all_sets() -> list[dict]:
     if cached is not None:
         return cached  # type: ignore[return-value]
     resp = await _get("/sets")
-    resp.raise_for_status()
-    sets = resp.json().get("data", [])
+    sets = _json(resp).get("data", [])
     _cache_set("allsets", sets, _TTL_SETS)
     return sets
 
@@ -193,8 +200,7 @@ async def get_set_cards(set_code: str, max_cards: int = 600) -> list[dict]:
     page = 1
     while len(cards) < max_cards:
         resp = await _get(f"/sets/{set_code}", {"page": page, "limit": 100})
-        resp.raise_for_status()
-        body = resp.json()
+        body = _json(resp)
         batch = body.get("cards", [])
         cards.extend(_normalize(c) for c in batch)
         pagination = body.get("pagination") or {}

@@ -74,3 +74,13 @@ def test_share_link_only_works_while_sharing_is_on(client, make_user):
 
     client.patch(url, json={"is_public": False}, headers=ash)
     assert client.get(shared).status_code == 404
+
+
+def test_copying_a_binder_with_a_long_name_still_fits(client, make_user):
+    # the name column holds 120 characters. SQLite doesn't check, Postgres does.
+    ash, gary = make_user("ash"), make_user("gary")
+    binder = make_binder(client, ash, name="x" * 120)
+    client.patch(f"/api/folders/{binder['id']}", json={"is_public": True}, headers=ash)
+    copy = client.post(f"/api/folders/shared/{binder['share_id']}/copy", headers=gary).json()
+    assert len(copy["name"]) == 120
+    assert copy["name"].endswith(" (copy)")

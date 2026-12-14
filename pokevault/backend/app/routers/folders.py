@@ -256,9 +256,11 @@ def copy_shared_folder(
     if source is None or not source.is_public:
         raise HTTPException(status_code=404, detail="Shared binder not found.")
 
+    suffix = " (copy)"
     copy = Folder(
         owner_id=user.id,
-        name=f"{source.name} (copy)",
+        # the name column holds 120 characters and Postgres refuses longer ones
+        name=source.name[: 120 - len(suffix)] + suffix,
         description=source.description,
     )
     db.add(copy)
