@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     # never committed. Never enable it on a deployment holding real accounts.
     demo_mode: bool = False
 
+    # Secret the daily price job has to send as "Authorization: Bearer <secret>".
+    # Vercel Cron sends it on its own when CRON_SECRET is set in the project.
+    # Left empty, the job refuses to run at all.
+    cron_secret: str | None = None
+
     # Comma-separated list of origins allowed by CORS (the deployed frontend).
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -229,3 +229,19 @@ class Composition(BaseModel):
     top_share: float
     by_binder: list[BinderSlice]
     by_rarity: list[RaritySlice]
+
+
+# ---- Price history ----
+class PricePoint(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    date: date
+    price: float
+
+
+class CronResult(BaseModel):
+    """What one run of the daily price job did."""
+
+    recorded: int  # cards that got today's price saved
+    no_price: int  # the API had no price for them, so nothing was saved
+    failed: int  # the API call failed
+    left: int  # not reached this run, they go first next time

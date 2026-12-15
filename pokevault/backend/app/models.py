@@ -1,14 +1,17 @@
+import datetime as dt
 import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -137,3 +140,21 @@ class WishlistItem(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     owner: Mapped["User"] = relationship(back_populates="wishlist")
+
+
+class PriceHistory(Base):
+    """One saved market price for one card on one day. Filled in by the daily
+    cron job. It keys on card_id instead of pointing at a user's row, because the
+    price of a card is the same for everyone who owns or watches it."""
+
+    __tablename__ = "price_history"
+    # one row per card per day, so running the job twice can't double up
+    __table_args__ = (UniqueConstraint("card_id", "date", name="uq_price_card_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    card_id: Mapped[str] = mapped_column(String(64), index=True)
+    # dt.date and not plain `date`, because inside this class `date` is the
+    # column itself
+    date: Mapped[dt.date] = mapped_column(Date)
+    price: Mapped[float] = mapped_column(Float)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

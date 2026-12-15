@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import Base, engine
-from .routers import auth, cards, folders, packs, wishlist
+from .routers import auth, cards, folders, packs, prices, wishlist
 
 
 @asynccontextmanager
@@ -36,6 +36,7 @@ app.include_router(auth.router)
 app.include_router(cards.router)
 app.include_router(folders.router)
 app.include_router(packs.router)
+app.include_router(prices.router)
 app.include_router(wishlist.router)
 
 
