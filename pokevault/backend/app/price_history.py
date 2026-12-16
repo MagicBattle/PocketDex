@@ -109,3 +109,19 @@ def history_for(db: Session, card_id: str, days: int) -> list[PriceHistory]:
         .order_by(PriceHistory.date)
         .all()
     )
+
+
+def rows_for(db: Session, card_ids: list[str], days: int) -> list[tuple[str, date, float]]:
+    """Saved (card_id, date, price) rows for many cards at once, over the last
+    `days` days. One query instead of one per card."""
+    if not card_ids:
+        return []
+    since = _today() - timedelta(days=days - 1)
+    return [
+        tuple(row)
+        for row in db.execute(
+            select(PriceHistory.card_id, PriceHistory.date, PriceHistory.price).where(
+                PriceHistory.card_id.in_(card_ids), PriceHistory.date >= since
+            )
+        ).all()
+    ]

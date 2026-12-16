@@ -245,3 +245,22 @@ class CronResult(BaseModel):
     no_price: int  # the API had no price for them, so nothing was saved
     failed: int  # the API call failed
     left: int  # not reached this run, they go first next time
+
+
+class CardTrend(BaseModel):
+    """How one of the user's cards has moved. Any change is None when there
+    isn't enough saved history to work it out."""
+
+    card_id: str
+    name: str
+    image_url: str = ""
+    latest_price: float | None = None  # newest saved daily price
+    latest_date: date | None = None
+    points: int = 0  # how many days of prices we have in the window
+    change_7d: float | None = None  # percent
+    change_30d: float | None = None  # percent
+
+
+class TrendsOut(BaseModel):
+    cards: list[CardTrend]
+    movers: list[CardTrend]  # biggest 7 day changes, up or down

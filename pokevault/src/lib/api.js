@@ -139,6 +139,11 @@ export const api = {
   refreshWishlist: (id) =>
     request(`/api/wishlist/${id}/refresh`, { method: 'POST' }),
   deleteWishlist: (id) => request(`/api/wishlist/${id}`, { method: 'DELETE' }),
+
+  // Price history (saved once a day by the cron job)
+  priceHistory: (cardId, days = 90) =>
+    request(`/api/prices/${encodeURIComponent(cardId)}/history?days=${days}`),
+  priceTrends: () => request('/api/prices/trends'),
 }
 
 // Set-browse cards arrive without a price (the set endpoint omits pricing), so
