@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { allowAutoSignIn, useAuth } from '../context/AuthContext'
 import Sidebar, { MobileTabBar, MobileTopBar } from './Sidebar'
 import { Spinner } from './ui'
+import { useUnreadAlerts } from '../lib/useUnreadAlerts'
 
 // Guards the authenticated app and renders the sidebar shell around child routes.
 export default function AppLayout() {
@@ -11,6 +12,7 @@ export default function AppLayout() {
   const scroller = useRef(null)
   const [signingIn, setSigningIn] = useState(false)
   const [demoFailed, setDemoFailed] = useState(false)
+  const unreadAlerts = useUnreadAlerts(user)
 
   // Arriving here is the deliberate act of entering the app, so it clears any
   // suppression left by a previous sign out. Declared before the sign in effect
@@ -54,7 +56,7 @@ export default function AppLayout() {
 
   return (
     <div className="film flex h-screen bg-bg">
-      <Sidebar />
+      <Sidebar unreadAlerts={unreadAlerts} />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar />
         {/* overflow-x-clip guards the body against horizontal scroll: the fan's
@@ -70,7 +72,7 @@ export default function AppLayout() {
           </div>
         </main>
       </div>
-      <MobileTabBar />
+      <MobileTabBar unreadAlerts={unreadAlerts} />
     </div>
   )
 }

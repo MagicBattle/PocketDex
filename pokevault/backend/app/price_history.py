@@ -9,7 +9,7 @@ from sqlalchemy import func, select, union
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import cards_api
+from . import alerts, cards_api
 from .models import FolderCard, PriceHistory, WishlistItem
 
 # The free card API allows 100 requests an hour, and people still need some of
@@ -96,6 +96,10 @@ async def record_prices(
             db.rollback()
             continue
         result["recorded"] += 1
+
+        # a new price is saved, so check it against people's target prices.
+        # Only here, so a card gets checked once a day at most.
+        alerts.make_alerts(db, card_id, today, price)
 
     return result
 

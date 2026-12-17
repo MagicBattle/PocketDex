@@ -144,6 +144,12 @@ export const api = {
   priceHistory: (cardId, days = 90) =>
     request(`/api/prices/${encodeURIComponent(cardId)}/history?days=${days}`),
   priceTrends: () => request('/api/prices/trends'),
+
+  // Target price alerts (made by the daily price job)
+  listAlerts: () => request('/api/alerts'),
+  unreadAlerts: () => request('/api/alerts/unread'),
+  markAlertRead: (id) => request(`/api/alerts/${id}/read`, { method: 'POST' }),
+  markAllAlertsRead: () => request('/api/alerts/read-all', { method: 'POST' }),
 }
 
 // Set-browse cards arrive without a price (the set endpoint omits pricing), so

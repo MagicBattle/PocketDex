@@ -264,3 +264,21 @@ class CardTrend(BaseModel):
 class TrendsOut(BaseModel):
     cards: list[CardTrend]
     movers: list[CardTrend]  # biggest 7 day changes, up or down
+
+
+# ---- Target price alerts ----
+class AlertOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    card_id: str
+    name: str
+    image_url: str
+    target_price: float
+    price: float
+    date: date
+    is_read: bool
+    created_at: datetime
+
+
+class UnreadCount(BaseModel):
+    unread: int

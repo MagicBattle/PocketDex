@@ -35,6 +35,17 @@ Interactive API docs: http://localhost:8000/docs
 | Sharing  | `GET /api/folders/shared/{share_id}`, `POST /api/folders/shared/{share_id}/copy` |
 | Rip/Skip | `GET/POST /api/packs`, `GET /api/packs/stats`, `GET/PATCH/DELETE /api/packs/{id}`, `POST /api/packs/{id}/pulls`, `PATCH/DELETE /api/packs/{id}/pulls/{pullId}` |
 | Wishlist | `GET/POST /api/wishlist`, `PATCH/DELETE /api/wishlist/{id}`, `POST /api/wishlist/{id}/refresh` |
+| Prices   | `GET /api/prices/{card_id}/history?days=`, `GET /api/prices/trends` |
+| Alerts   | `GET /api/alerts`, `GET /api/alerts/unread`, `POST /api/alerts/{id}/read`, `POST /api/alerts/read-all` |
+| Cron     | `GET /api/cron/prices` (needs `Authorization: Bearer <CRON_SECRET>`) |
+
+## Daily price job
+Vercel Cron calls `/api/cron/prices` once a day (set in `vercel.json`). It saves
+today's price for every card in a watchlist or binder, at most 60 cards a run
+because the free card API allows 100 requests an hour. Cards that waited the
+longest go first. When a saved price goes from above someone's target to at or
+below it, they get one price alert. If the price goes back above the target, the
+next drop makes a new alert.
 
 ## Deploy (Vercel)
 Vercel's Python runtime looks for a `FastAPI` instance named `app` at
@@ -43,7 +54,8 @@ beyond pointing a project's root directory at `pokevault/backend`.
 
 - **Env vars:** `DATABASE_URL` (the Neon integration injects it, use the pooled
   one), `JWT_SECRET`, `POKEWALLET_API_KEY`, `CORS_ORIGINS` (the frontend's URL,
-  exact, no trailing slash), `DEMO_MODE` to skip login.
+  exact, no trailing slash), `CRON_SECRET` for the daily price job (Vercel Cron
+  sends it on its own once it's set), `DEMO_MODE` to skip login.
 - **`.python-version` pins 3.12 and is load bearing.** Left to itself Vercel
   picks a newer interpreter, and `pydantic-core` has no wheel past 3.13, so pip
   falls back to building it from Rust and the build fails.

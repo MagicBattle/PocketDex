@@ -10,6 +10,19 @@ const links = [
   { to: '/watchlist', label: 'Watchlist', short: 'Watch', icon: paths.watchlist },
 ]
 
+// The number of unread price alerts, shown next to the Watchlist link.
+function AlertBadge({ count, className = '' }) {
+  if (!count) return null
+  return (
+    <span
+      className={`rounded-sm bg-accent px-1.5 font-mono text-[10px] leading-4 font-semibold text-accent-ink ${className}`}
+      title={`${count} unread price ${count === 1 ? 'alert' : 'alerts'}`}
+    >
+      {count > 9 ? '9+' : count}
+    </span>
+  )
+}
+
 function Brand({ className = '' }) {
   return (
     <Link
@@ -42,7 +55,7 @@ function useSignOut() {
 
 /* Desktop rail. The active destination is marked the way the rest of the app
    marks direction: an arrow that slides in, not a filled pill. */
-export default function Sidebar() {
+export default function Sidebar({ unreadAlerts = 0 }) {
   const { user } = useAuth()
   const signOut = useSignOut()
 
@@ -76,6 +89,9 @@ export default function Sidebar() {
                 </span>
                 <Icon d={icon} className="h-4.5 w-4.5 shrink-0" />
                 {label}
+                {to === '/watchlist' && (
+                  <AlertBadge count={unreadAlerts} className="ml-auto" />
+                )}
               </>
             )}
           </NavLink>
@@ -133,7 +149,7 @@ export function MobileTopBar() {
   )
 }
 
-export function MobileTabBar() {
+export function MobileTabBar({ unreadAlerts = 0 }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
       {links.map(({ to, short, icon }) => (
@@ -156,6 +172,9 @@ export function MobileTabBar() {
                 }`}
               />
               <Icon d={icon} className="h-5 w-5 shrink-0" />
+              {to === '/watchlist' && (
+                <AlertBadge count={unreadAlerts} className="absolute top-1.5 left-1/2 ml-2" />
+              )}
               {short}
             </>
           )}

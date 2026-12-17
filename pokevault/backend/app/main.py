@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import Base, engine
-from .routers import auth, cards, folders, packs, prices, wishlist
+from .routers import alerts, auth, cards, folders, packs, prices, wishlist
 
 
 @asynccontextmanager
@@ -32,6 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(alerts.router)
 app.include_router(auth.router)
 app.include_router(cards.router)
 app.include_router(folders.router)

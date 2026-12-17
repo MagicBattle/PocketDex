@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
-import { money } from '../lib/format'
+import { dateShort, money } from '../lib/format'
+import { ALERTS_CHANGED } from '../lib/useUnreadAlerts'
 import {
   Button,
   EmptyState,
@@ -29,6 +30,15 @@ export default function Watchlist() {
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
   const [trends, setTrends] = useState(null)
+  const [alerts, setAlerts] = useState([])
+
+  async function loadAlerts() {
+    try {
+      setAlerts(await api.listAlerts())
+    } catch {
+      setAlerts([]) // alerts are extra too
+    }
+  }
 
   async function load() {
     try {
@@ -46,7 +56,19 @@ export default function Watchlist() {
 
   useEffect(() => {
     load()
+    loadAlerts()
   }, [])
+
+  async function markRead(id) {
+    try {
+      if (id) await api.markAlertRead(id)
+      else await api.markAllAlertsRead()
+      await loadAlerts()
+      window.dispatchEvent(new Event(ALERTS_CHANGED))
+    } catch (e) {
+      setError(e.message)
+    }
+  }
 
   if (items === null) {
     return (
@@ -64,6 +86,8 @@ export default function Watchlist() {
       />
 
       <ErrorText>{error}</ErrorText>
+
+      {alerts.length > 0 && <Alerts alerts={alerts} onRead={markRead} />}
 
       {items.length === 0 ? (
         <EmptyState
@@ -90,6 +114,67 @@ export default function Watchlist() {
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+// "2026-03-02" on its own is read as midnight UTC, which is the day before in
+// the US. Adding a time with no zone makes it local midnight instead.
+function dayText(day) {
+  return dateShort(`${day}T00:00:00`)
+}
+
+// Cards that dropped to the user's target price. The daily price job makes
+// these, one each time a price goes from above the target to at or under it.
+function Alerts({ alerts, onRead }) {
+  const unread = alerts.filter((a) => !a.is_read).length
+  return (
+    <div className="mb-6 rounded-md border border-border-card bg-surface p-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="label">
+          Price alerts{unread > 0 && <span className="text-accent"> ({unread} new)</span>}
+        </p>
+        {unread > 0 && (
+          <button
+            onClick={() => onRead(null)}
+            className="font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase hover:text-accent"
+          >
+            Mark all read
+          </button>
+        )}
+      </div>
+      <ul className="max-h-64 space-y-2 overflow-y-auto">
+        {alerts.map((a) => (
+          <li
+            key={a.id}
+            className={`flex items-center gap-3 rounded-sm border px-2 py-1.5 ${
+              a.is_read ? 'border-border' : 'border-accent'
+            }`}
+          >
+            {a.image_url ? (
+              <img src={a.image_url} alt="" className="h-9 w-6 shrink-0 object-contain" />
+            ) : (
+              <div className="h-9 w-6 shrink-0 bg-surface-elevated" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className={`truncate text-sm ${a.is_read ? 'text-ink-muted' : 'text-ink'}`}>
+                {a.name} dropped to {money(a.price)}
+              </p>
+              <p className="text-xs text-ink-faint">
+                Your target was {money(a.target_price)}, {dayText(a.date)}
+              </p>
+            </div>
+            {!a.is_read && (
+              <button
+                onClick={() => onRead(a.id)}
+                className="shrink-0 font-mono text-[11px] tracking-[0.12em] text-ink-muted uppercase hover:text-accent"
+              >
+                Mark read
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

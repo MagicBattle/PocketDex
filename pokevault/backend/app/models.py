@@ -158,3 +158,26 @@ class PriceHistory(Base):
     date: Mapped[dt.date] = mapped_column(Date)
     price: Mapped[float] = mapped_column(Float)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PriceAlert(Base):
+    """A note for a user that a card on their watchlist dropped to their target
+    price. The daily price job makes these. It copies the card's name and picture
+    in, so the alert still makes sense after the card leaves the watchlist."""
+
+    __tablename__ = "price_alerts"
+    # at most one alert per user, card and day, even if something runs twice
+    __table_args__ = (
+        UniqueConstraint("owner_id", "card_id", "date", name="uq_alert_user_card_day"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    card_id: Mapped[str] = mapped_column(String(64))
+    name: Mapped[str] = mapped_column(String(200))
+    image_url: Mapped[str] = mapped_column(String(500), default="")
+    target_price: Mapped[float] = mapped_column(Float)
+    price: Mapped[float] = mapped_column(Float)  # the price that crossed the target
+    date: Mapped[dt.date] = mapped_column(Date)  # the day the job saw it
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
