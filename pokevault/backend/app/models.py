@@ -18,6 +18,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
 
+# PokeWallet card ids look like "pk_" plus 88 letters and numbers, 91 in all.
+# SQLite ignores column lengths but Postgres doesn't, so this has to fit them.
+CARD_ID_LENGTH = 128
+
+
 def _uuid() -> str:
     return uuid.uuid4().hex
 
@@ -75,7 +80,7 @@ class FolderCard(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     folder_id: Mapped[int] = mapped_column(ForeignKey("folders.id"), index=True)
-    card_id: Mapped[str] = mapped_column(String(64), index=True)
+    card_id: Mapped[str] = mapped_column(String(CARD_ID_LENGTH), index=True)
     name: Mapped[str] = mapped_column(String(200))
     set_name: Mapped[str] = mapped_column(String(200), default="")
     image_url: Mapped[str] = mapped_column(String(500), default="")
@@ -115,7 +120,7 @@ class PackPull(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     pack_set_id: Mapped[int] = mapped_column(ForeignKey("pack_sets.id"), index=True)
-    card_id: Mapped[str] = mapped_column(String(64), index=True)
+    card_id: Mapped[str] = mapped_column(String(CARD_ID_LENGTH), index=True)
     name: Mapped[str] = mapped_column(String(200))
     set_name: Mapped[str] = mapped_column(String(200), default="")
     image_url: Mapped[str] = mapped_column(String(500), default="")
@@ -131,7 +136,7 @@ class WishlistItem(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    card_id: Mapped[str] = mapped_column(String(64), index=True)
+    card_id: Mapped[str] = mapped_column(String(CARD_ID_LENGTH), index=True)
     name: Mapped[str] = mapped_column(String(200))
     set_name: Mapped[str] = mapped_column(String(200), default="")
     image_url: Mapped[str] = mapped_column(String(500), default="")
@@ -152,7 +157,7 @@ class PriceHistory(Base):
     __table_args__ = (UniqueConstraint("card_id", "date", name="uq_price_card_day"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    card_id: Mapped[str] = mapped_column(String(64), index=True)
+    card_id: Mapped[str] = mapped_column(String(CARD_ID_LENGTH), index=True)
     # dt.date and not plain `date`, because inside this class `date` is the
     # column itself
     date: Mapped[dt.date] = mapped_column(Date)
@@ -173,7 +178,7 @@ class PriceAlert(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    card_id: Mapped[str] = mapped_column(String(64))
+    card_id: Mapped[str] = mapped_column(String(CARD_ID_LENGTH))
     name: Mapped[str] = mapped_column(String(200))
     image_url: Mapped[str] = mapped_column(String(500), default="")
     target_price: Mapped[float] = mapped_column(Float)

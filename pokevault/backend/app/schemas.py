@@ -2,6 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from .models import CARD_ID_LENGTH
+
 
 # ---- Auth ----
 class UserCreate(BaseModel):
@@ -50,7 +52,8 @@ class SetOut(BaseModel):
 
 # ---- Folder cards ----
 class FolderCardCreate(BaseModel):
-    card_id: str
+    # too long gets a clear 422 instead of a database crash
+    card_id: str = Field(min_length=1, max_length=CARD_ID_LENGTH)
     name: str
     set_name: str = ""
     image_url: str = ""
@@ -125,7 +128,8 @@ class PackSetUpdate(BaseModel):
 
 
 class PackPullCreate(BaseModel):
-    card_id: str
+    # too long gets a clear 422 instead of a database crash
+    card_id: str = Field(min_length=1, max_length=CARD_ID_LENGTH)
     name: str
     set_name: str = ""
     image_url: str = ""
@@ -182,7 +186,8 @@ class PackStats(BaseModel):
 
 # ---- Wishlist ----
 class WishlistCreate(BaseModel):
-    card_id: str
+    # too long gets a clear 422 instead of a database crash
+    card_id: str = Field(min_length=1, max_length=CARD_ID_LENGTH)
     name: str
     set_name: str = ""
     image_url: str = ""
