@@ -79,10 +79,11 @@ export const api = {
   demoLogin: () => request('/api/auth/demo', { method: 'POST', auth: false }),
 
   // Cards
-  searchCards: (q, pageSize = 24) =>
-    request(`/api/cards/search?q=${encodeURIComponent(q)}&page_size=${pageSize}`, {
-      auth: false,
-    }),
+  searchCards: (q, pageSize = 24, page = 1) =>
+    request(
+      `/api/cards/search?q=${encodeURIComponent(q)}&page_size=${pageSize}&page=${page}`,
+      { auth: false }
+    ),
   searchSets: (q) =>
     request(`/api/cards/sets?q=${encodeURIComponent(q)}`, { auth: false }),
   getSetCards: (setId) =>

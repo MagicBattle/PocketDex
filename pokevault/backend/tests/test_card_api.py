@@ -84,3 +84,17 @@ def test_reply_that_is_not_json_is_a_502(client, card_api, path):
     # like an html "down for maintenance" page sent with a 200
     card_api.reply = httpx.Response(200, text="<h1>back soon</h1>")
     assert client.get(f"/api/cards/{path}").status_code == 502
+
+
+def test_search_asks_for_the_right_page(client, card_api):
+    # "Show more" on the Find Cards page asks for page 2, 3 and so on
+    seen = []
+
+    def handle(request):
+        seen.append(dict(request.url.params))
+        return httpx.Response(200, json={"results": []})
+
+    card_api.handle = handle
+    assert client.get("/api/cards/search?q=reshiram&page=2&page_size=24").status_code == 200
+    assert seen[0]["page"] == "2"
+    assert seen[0]["limit"] == "24"

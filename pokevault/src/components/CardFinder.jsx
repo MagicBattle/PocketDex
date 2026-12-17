@@ -67,11 +67,20 @@ function ResultGrid({ cards, renderAction }) {
   )
 }
 
+// The card API sends search results one page at a time, sorted by set name, so
+// newer sets like "SV: White Flare" are often past the first page.
+const PAGE_SIZE = 24
+
 function NameMode({ renderAction }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // what was actually searched, so editing the box doesn't change "Show more"
+  const [searched, setSearched] = useState('')
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   async function run(e) {
     e.preventDefault()
@@ -79,12 +88,35 @@ function NameMode({ renderAction }) {
     setLoading(true)
     setError('')
     try {
-      setResults(await api.searchCards(query.trim()))
+      const cards = await api.searchCards(query.trim(), PAGE_SIZE, 1)
+      setResults(cards)
+      setSearched(query.trim())
+      setPage(1)
+      // a full page means there are probably more after it
+      setHasMore(cards.length === PAGE_SIZE)
     } catch (err) {
       setError(err.message)
       setResults(null)
+      setHasMore(false)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function showMore() {
+    setLoadingMore(true)
+    setError('')
+    try {
+      const next = await api.searchCards(searched, PAGE_SIZE, page + 1)
+      // skip any card we already show, in case the API repeats one
+      const seen = new Set(results.map((c) => c.card_id))
+      setResults([...results, ...next.filter((c) => !seen.has(c.card_id))])
+      setPage(page + 1)
+      setHasMore(next.length === PAGE_SIZE)
+    } catch (err) {
+      setError(err.message) // the cards already shown stay
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -114,7 +146,16 @@ function NameMode({ renderAction }) {
         </EmptyState>
       )}
       {!loading && results && results.length > 0 && (
-        <ResultGrid cards={results} renderAction={renderAction} />
+        <>
+          <ResultGrid cards={results} renderAction={renderAction} />
+          {hasMore && (
+            <div className="mt-6 flex justify-center">
+              <Button variant="secondary" onClick={showMore} disabled={loadingMore}>
+                {loadingMore ? 'Loading…' : 'Show more'}
+              </Button>
+            </div>
+          )}
+        </>
       )}
       {!loading && results === null && !error && (
         <EmptyState title="Search by card name" icon={paths.search}>
