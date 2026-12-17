@@ -14,6 +14,11 @@ track pack-opening ROI, and watch cards against a target price.
   spend vs. what you actually pulled.
 - **Watchlist:** set a target price per card and see how far the market is from it
   (e.g. “20% over”), with on-demand price refresh.
+- **Price history:** a daily job saves the price of every card in a watchlist or
+  binder. The watchlist shows a chart for each card, the 7 and 30 day change
+  (worked out with Pandas), and the cards that moved the most this week.
+- **Price alerts:** when the daily job sees a card drop to your target price, you
+  get one alert in the app. It can alert again after the price goes back above.
 - **Auth:** email/username signup, bcrypt-hashed passwords, JWT sessions; every
   user's collection is private.
 
@@ -70,7 +75,8 @@ Two Vercel projects from this one repo, told apart by their root directory.
   app at `app/main.py` on its own, so there is no config file for it. Env vars:
   `DATABASE_URL` (injected by the Neon integration), `JWT_SECRET`,
   `POKEWALLET_API_KEY`, `CORS_ORIGINS` (the frontend's URL, exact, no trailing
-  slash), and `DEMO_MODE` if you want login skipped.
+  slash), `CRON_SECRET` (any long random string, the daily price job won't run
+  without it), and `DEMO_MODE` if you want login skipped.
 
 Attach the Neon database to the **backend** project only. The frontend never
 touches a database.
