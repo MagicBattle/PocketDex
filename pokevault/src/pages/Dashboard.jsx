@@ -66,7 +66,7 @@ export default function Dashboard() {
 
       <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-12">
         <RarityMix composition={composition} />
-        <WatchlistPreview items={wishlist.slice(0, 4)} total={wishlist.length} />
+        <WatchlistPreview items={closestToTarget(wishlist).slice(0, 4)} total={wishlist.length} />
       </div>
 
       <RipLedger packStats={packStats} />
@@ -507,6 +507,18 @@ function LedgerBar({ label, value, scale, index, accent = false }) {
       </div>
     </div>
   )
+}
+
+// Cards already at or under their target first, then the ones closest above it.
+// Without a price or a target there's nothing to compare, so those go last.
+function closestToTarget(items) {
+  const distance = (item) =>
+    item.market_price > 0 && item.target_price > 0 ? item.pct_from_target : Infinity
+  // comparing with < and > because Infinity - Infinity isn't a number
+  return [...items].sort((a, b) => {
+    const [x, y] = [distance(a), distance(b)]
+    return x < y ? -1 : x > y ? 1 : 0
+  })
 }
 
 function WatchlistPreview({ items, total }) {
