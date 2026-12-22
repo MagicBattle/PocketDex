@@ -1,5 +1,7 @@
 # PokeVault
 
+![The overview page, with demo cards and prices](docs/screenshot.jpg)
+
 I made PokeVault to keep track of Pokemon cards and what they're worth.
 
 You can search for a card, see its market price, and save it to a binder. Each binder shows its total value, and you can share one with a link. There's a watchlist where you set the price you want to pay, and a page that compares what you spent on packs to what you actually pulled.
