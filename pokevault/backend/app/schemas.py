@@ -210,7 +210,8 @@ class WishlistOut(BaseModel):
     target_price: float
     created_at: datetime
     # Positive => current price is above target ("X% over"); negative => below.
-    pct_from_target: float = 0.0
+    # None when the price or the target isn't known.
+    pct_from_target: float | None = None
 
 
 class BinderSlice(BaseModel):

@@ -17,7 +17,10 @@ export function percent(fraction, { sign = true } = {}) {
 
 export function dateShort(iso) {
   if (!iso) return ''
-  return new Date(iso).toLocaleDateString('en-US', {
+  // "2026-12-15" on its own gets read as midnight UTC, which is still the day
+  // before in the US. Adding a time makes the browser read it as local time.
+  const date = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
+  return date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

@@ -532,13 +532,16 @@ function WatchlistPreview({ items, total }) {
         <div className="stagger">
           {items.map((item, i) => {
             const over = item.pct_from_target
-            const atOrUnder = over <= 0
+            // 0 means we don't know the card's price, not that it's free
+            const noPrice = !item.market_price
+            const atOrUnder = !noPrice && over <= 0
             const hasTarget = item.target_price > 0
             // How far the market has come toward the number you set. Full bar
             // means the card is at or under it.
-            const proximity = hasTarget
-              ? Math.max(0, Math.min(1, item.target_price / (item.market_price || item.target_price)))
-              : 0
+            const proximity =
+              hasTarget && !noPrice
+                ? Math.max(0, Math.min(1, item.target_price / item.market_price))
+                : 0
 
             return (
               <Link
@@ -562,7 +565,7 @@ function WatchlistPreview({ items, total }) {
                     {item.name}
                   </span>
                   <span className="mt-1 flex items-center gap-2 font-mono text-[11px] text-ink-muted tabular-nums">
-                    {money(item.market_price)}
+                    {noPrice ? '-' : money(item.market_price)}
                     {hasTarget && (
                       <>
                         <span className="text-ink-faint">-&gt;</span>
@@ -588,11 +591,13 @@ function WatchlistPreview({ items, total }) {
                       atOrUnder ? 'text-positive' : 'text-ink-muted'
                     }`}
                   >
-                    {atOrUnder
-                      ? over === 0
-                        ? 'At target'
-                        : `${Math.abs(over)}% under`
-                      : `${over}% over`}
+                    {noPrice
+                      ? 'No price yet'
+                      : atOrUnder
+                        ? over === 0
+                          ? 'At target'
+                          : `${Math.abs(over)}% under`
+                        : `${over}% over`}
                   </span>
                 )}
               </Link>

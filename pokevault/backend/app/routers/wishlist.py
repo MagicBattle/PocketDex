@@ -13,7 +13,8 @@ router = APIRouter(prefix="/api/wishlist", tags=["wishlist"])
 
 def _to_out(item: WishlistItem) -> WishlistOut:
     out = WishlistOut.model_validate(item)
-    if item.target_price > 0:
+    # A price of 0 means we don't know it, so there's nothing to compare yet.
+    if item.target_price > 0 and item.market_price > 0:
         out.pct_from_target = round(
             (item.market_price - item.target_price) / item.target_price * 100, 1
         )

@@ -118,12 +118,6 @@ export default function Watchlist() {
   )
 }
 
-// "2026-03-02" on its own is read as midnight UTC, which is the day before in
-// the US. Adding a time with no zone makes it local midnight instead.
-function dayText(day) {
-  return dateShort(`${day}T00:00:00`)
-}
-
 // Cards that dropped to the user's target price. The daily price job makes
 // these, one each time a price goes from above the target to at or under it.
 function Alerts({ alerts, onRead }) {
@@ -161,7 +155,7 @@ function Alerts({ alerts, onRead }) {
                 {a.name} dropped to {money(a.price)}
               </p>
               <p className="text-xs text-ink-faint">
-                Your target was {money(a.target_price)}, {dayText(a.date)}
+                Your target was {money(a.target_price)}, {dateShort(a.date)}
               </p>
             </div>
             {!a.is_read && (
@@ -246,7 +240,9 @@ function WatchRow({ item, trend, onChange, onError }) {
   const [showChart, setShowChart] = useState(false)
 
   const over = item.pct_from_target
-  const atOrUnder = over <= 0
+  // 0 means we don't know the card's price, not that it's free
+  const noPrice = !item.market_price
+  const atOrUnder = !noPrice && over <= 0
 
   async function saveTarget() {
     setBusy(true)
@@ -287,29 +283,32 @@ function WatchRow({ item, trend, onChange, onError }) {
 
   return (
     <div className="rounded-xl border border-border-card bg-surface p-3">
-      <div className="flex items-center gap-4">
-        {item.image_url ? (
-          <img
-            src={item.image_url}
-            alt={item.name}
-            className="h-20 w-14 shrink-0 rounded object-contain"
-          />
-        ) : (
-          <div className="h-20 w-14 shrink-0 rounded bg-surface-elevated" />
-        )}
+      {/* on a phone the card takes the whole first line and the numbers go under it */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:flex-nowrap">
+        <div className="flex w-full min-w-0 items-center gap-4 sm:w-auto sm:flex-1">
+          {item.image_url ? (
+            <img
+              src={item.image_url}
+              alt={item.name}
+              className="h-20 w-14 shrink-0 rounded object-contain"
+            />
+          ) : (
+            <div className="h-20 w-14 shrink-0 rounded bg-surface-elevated" />
+          )}
 
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink">{item.name}</p>
-          <p className="truncate text-xs text-ink-muted">{item.set_name || '-'}</p>
-          <TrendLine trend={trend} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-ink">{item.name}</p>
+            <p className="truncate text-xs text-ink-muted">{item.set_name || '-'}</p>
+            <TrendLine trend={trend} />
+          </div>
         </div>
 
         <div className="hidden text-right sm:block">
           <p className="text-xs text-ink-faint">Market</p>
-          <p className="font-mono text-sm text-ink">{money(item.market_price)}</p>
+          <p className="font-mono text-sm text-ink">{noPrice ? '-' : money(item.market_price)}</p>
         </div>
 
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-xs text-ink-faint">Target</p>
           {editing ? (
             <div className="flex items-center gap-1">
@@ -335,25 +334,29 @@ function WatchRow({ item, trend, onChange, onError }) {
           )}
         </div>
 
-        <div className="w-24 text-right">
+        <div className="sm:w-24 sm:text-right">
           {item.target_price > 0 && (
             <span
               className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${
-                atOrUnder
-                  ? 'bg-surface-active text-positive'
-                  : 'bg-surface-hover text-negative'
+                noPrice
+                  ? 'bg-surface-hover text-ink-muted'
+                  : atOrUnder
+                    ? 'bg-surface-active text-positive'
+                    : 'bg-surface-hover text-negative'
               }`}
             >
-              {atOrUnder
-                ? over === 0
-                  ? 'At target'
-                  : `${Math.abs(over)}% under`
-                : `${over}% over`}
+              {noPrice
+                ? 'No price yet'
+                : atOrUnder
+                  ? over === 0
+                    ? 'At target'
+                    : `${Math.abs(over)}% under`
+                  : `${over}% over`}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 sm:ml-0">
           <button
             onClick={() => setShowChart(!showChart)}
             className={`rounded-lg px-2 py-1.5 hover:bg-surface-hover hover:text-ink ${

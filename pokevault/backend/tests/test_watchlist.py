@@ -79,3 +79,11 @@ def test_failed_refresh_keeps_the_old_price(client, make_user, card_api, reply, 
     resp = client.post(f"/api/wishlist/{item['id']}/refresh", headers=ash)
     assert resp.status_code == status
     assert client.get("/api/wishlist", headers=ash).json()[0]["market_price"] == 120
+
+
+def test_card_without_a_price_has_no_percent(client, make_user):
+    # 0 means we don't know the price. It used to show up as "100% under" target.
+    ash = make_user("ash")
+    assert watch(client, ash, 0, 100)["pct_from_target"] is None
+    # same when there's no target to compare with
+    assert watch(client, ash, 50, 0, card_id="c2")["pct_from_target"] is None
